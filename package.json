@@ -65,7 +65,7 @@
   "homepage": "https://github.com/aniru-dh21/snap-validate#readme",
   "overrides": {
     "js-yaml": "^4.3.2",
-    "glob": "^14.0.3",
+    "glob": "^14.0.7",
     "minimatch": "^11.0.4"
   },
   "devDependencies": {
