@@ -516,6 +516,23 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(true);
     });
 
+    test('should validate Indian PIN code', () => {
+      const result = validators.zipCode('110001', 'in').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should reject Indian PIN code starting with zero', () => {
+      const result = validators.zipCode('012345', 'in').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Indian PIN code with the wrong length', () => {
+      const result = validators.zipCode('11001', 'in').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
     test('should reject invalid US zip code', () => {
       const result = validators.zipCode('1234').validate();
       expect(result.isValid).toBe(false);
