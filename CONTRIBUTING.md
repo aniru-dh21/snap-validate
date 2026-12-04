@@ -1,6 +1,6 @@
 # Contributing to Snap Validate
 
-We love your input! We want to make contributing to Mini Validator as easy and transparent as possible, whether it's:
+We love your input! We want to make contributing to Snap Validate as easy and transparent as possible, whether it's:
 
 - Reporting a bug
 - Discussing the current state of the code
@@ -21,7 +21,7 @@ Pull requests are the best way to propose changes to the codebase. We actively w
 3. If you've changed APIs, update the documentation.
 4. Ensure the test suite passes.
 5. Make sure your code lints.
-6. Issue that pull request!
+6. Open the pull request. The template has a short checklist to go through.
 
 ## Setting Up Development Environment
 
@@ -218,13 +218,7 @@ Maintainers follow this process for releases:
 
 ## Code of Conduct
 
-By participating in this project, you agree to abide by our Code of Conduct:
-
-- Use welcoming and inclusive language
-- Be respectful of differing viewpoints and experiences
-- Gracefully accept constructive criticism
-- Focus on what is best for the community
-- Show empathy towards other community members
+This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you agree to uphold it. To report a problem privately, see the [Enforcement](CODE_OF_CONDUCT.md#enforcement) section.
 
 ## License
 
@@ -234,4 +228,4 @@ By contributing, you agree that your contributions will be licensed under the MI
 
 Don't hesitate to ask questions by opening an issue with the "question" label.
 
-Thank you for contributing to Mini Validator! 🚀
+Thank you for contributing to Snap Validate! 🚀
