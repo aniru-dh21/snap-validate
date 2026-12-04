@@ -35,7 +35,8 @@ const phoneSamples = {
 const postcodeSamples = {
   us: ['90210', '9021'],
   ca: ['K1A 0B6', 'K1A 0B'],
-  uk: ['SW1A 1AA', 'SW1A']
+  uk: ['SW1A 1AA', 'SW1A'],
+  in: ['110001', '012345']
 };
 
 const passwordDefaults = {
@@ -91,7 +92,8 @@ const PRESETS = {
         choices: [
           ['uk', 'United Kingdom'],
           ['us', 'United States'],
-          ['ca', 'Canada']
+          ['ca', 'Canada'],
+          ['in', 'India']
         ]
       }
     ],

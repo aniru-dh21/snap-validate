@@ -37,6 +37,7 @@ const passwordOptions: PasswordOptions = {
 validators.password('Secret123!', passwordOptions);
 validators.phone('1234567890', 'international');
 validators.zipCode('K1A 0B1', 'ca');
+validators.zipCode('110001', 'in');
 // @ts-expect-error - unsupported phone format
 validators.phone('1234567890', 'mars');
 // @ts-expect-error - unsupported country

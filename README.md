@@ -313,6 +313,9 @@ validators.zipCode('K1A 0A6', 'ca').validate();
 
 // UK postal code
 validators.zipCode('SW1A 1AA', 'uk').validate();
+
+// Indian PIN code
+validators.zipCode('110001', 'in').validate();
 ```
 
 ## Advanced Validation Features
