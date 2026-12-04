@@ -139,6 +139,20 @@ const PRESETS = {
     samples: () => ['https://example.com/docs', 'example.com'],
     build: (value) => validators.url(value),
     call: () => ['url', []]
+  },
+  alphanumeric: {
+    label: 'Alphanumeric',
+    idle: 'Type letters and numbers, or try an example.',
+    samples: () => ['Hello123', 'Hello@123'],
+    build: (value) => validators.alphanumeric(value),
+    call: () => ['alphanumeric', []]
+  },
+  numeric: {
+    label: 'Numeric',
+    idle: 'Type numbers only, or try an example.',
+    samples: () => ['123456', '123abc'],
+    build: (value) => validators.numeric(value),
+    call: () => ['numeric', []]
   }
 };
 
