@@ -516,6 +516,28 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(true);
     });
 
+    test('should validate German postcode', () => {
+      const result = validators.zipCode('10115', 'de').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate German postcode with a leading zero', () => {
+      const result = validators.zipCode('01067', 'de').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should reject German postcode with 4 digits', () => {
+      const result = validators.zipCode('1011', 'de').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject US ZIP+4 format for Germany', () => {
+      const result = validators.zipCode('12345-6789', 'de').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
     test('should reject invalid US zip code', () => {
       const result = validators.zipCode('1234').validate();
       expect(result.isValid).toBe(false);

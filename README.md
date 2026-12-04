@@ -42,7 +42,7 @@ Step-by-step recipes, each tested against the framework's current release: [Reac
 
 ### Why snap-validate?
 
-- **Presets for the fields forms actually have.** Email, phone (US and international), credit card with a Luhn check, US/Canadian/UK postcodes, and configurable password rules. No regexes to write or maintain.
+- **Presets for the fields forms actually have.** Email, phone (US and international), credit card with a Luhn check, US/Canadian/UK/German postcodes, and configurable password rules. No regexes to write or maintain.
 - **Plain JavaScript.** No schema language to learn and no TypeScript compiler needed. Type definitions are included if you use TypeScript.
 - **Small.** Zero dependencies and under 5 KB min+gzip for the whole library, with the budget enforced in CI.
 - **Fits your stack.** CommonJS and ESM, [Standard Schema v1](https://standardschema.dev), and [`safeParse`](#safeparse-parse-style-results) results with errors already grouped by field.
@@ -313,6 +313,9 @@ validators.zipCode('K1A 0A6', 'ca').validate();
 
 // UK postal code
 validators.zipCode('SW1A 1AA', 'uk').validate();
+
+// German postal code
+validators.zipCode('10115', 'de').validate();
 ```
 
 ## Advanced Validation Features
