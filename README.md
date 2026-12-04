@@ -515,7 +515,7 @@ try {
 
 ## Browser Usage
 
-Snap Validate ships as CommonJS modules (`require`/`module.exports`). In the browser, use it through a bundler that understands CommonJS — such as [Vite](https://vitejs.dev/), [webpack](https://webpack.js.org/), [esbuild](https://esbuild.github.io/), or [Rollup](https://rollupjs.org/):
+Snap Validate provides both CommonJS (`require`) and ESM (`import`) entry points via its `exports` map (`src/index.js` and `esm/index.mjs`). In browser projects, you still need a bundler — such as [Vite](https://vitejs.dev/), [webpack](https://webpack.js.org/), [esbuild](https://esbuild.github.io/), or [Rollup](https://rollupjs.org/) — because `esm/index.mjs` wraps the CommonJS source:
 
 ```javascript
 import { validators } from 'snap-validate';
@@ -524,7 +524,18 @@ const result = validators.email('user@example.com').validate();
 console.log(result.isValid);
 ```
 
-> A raw `<script src=".../src/index.js">` tag will not work directly, because the source uses `require()` to load its internal modules. Bundle it (or wrap it in your own UMD/ESM build) for direct browser use.
+For quick prototypes without a bundler, you can load the package from a CDN that converts CommonJS to browser-ready ESM (such as [esm.sh](https://esm.sh/)):
+
+```html
+<script type="module">
+  import { validators } from 'https://esm.sh/snap-validate';
+
+  const result = validators.email('user@example.com').validate();
+  console.log(result.isValid);
+</script>
+```
+
+> A raw `<script src=".../src/index.js">` or `<script type="module" src=".../esm/index.mjs">` tag will not work directly in the browser without a bundler or CDN, because the underlying modules use `require()`.
 
 ## API Reference
 
