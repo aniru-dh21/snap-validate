@@ -270,12 +270,20 @@ declare module 'snap-validate' {
    */
   export interface Validators {
     email(value: string): BaseValidator;
+    /**
+     * Validate a phone number. Supported formats: 'us' (default), 'international', 'simple'.
+     * Unknown formats log a one-time warning and fall back to 'simple'.
+     */
     phone(value: string, format?: PhoneFormat): BaseValidator;
     creditCard(value: string): BaseValidator;
     url(value: string): BaseValidator;
     password(value: string, options?: PasswordOptions): BaseValidator;
     alphanumeric(value: string): BaseValidator;
     numeric(value: string): BaseValidator;
+    /**
+     * Validate a postal/zip code. Supported countries: 'us' (default), 'ca', 'uk'.
+     * Unknown country codes log a one-time warning and fall back to 'us'.
+     */
     zipCode(value: string, country?: CountryCode): BaseValidator;
   }
 

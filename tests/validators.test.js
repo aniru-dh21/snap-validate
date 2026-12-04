@@ -260,6 +260,28 @@ describe('Snap Validate Tests', () => {
       const result = validators.phone('1234567890', 'unknown').validate();
       expect(result.isValid).toBe(true);
     });
+
+    test('should warn once per unknown phone format and fall back to simple', () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        expect(validators.phone('1234567890', 'fr').validate().isValid).toBe(
+          true
+        );
+        expect(validators.phone('1234567890', 'fr').validate().isValid).toBe(
+          true
+        );
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy).toHaveBeenCalledWith(
+          "snap-validate: Unknown phone format 'fr'; falling back to 'simple'."
+        );
+
+        warnSpy.mockClear();
+        validators.phone('(555) 123-4567', 'us').validate();
+        expect(warnSpy).not.toHaveBeenCalled();
+      } finally {
+        warnSpy.mockRestore();
+      }
+    });
   });
 
   describe('Credit Card Validation', () => {
@@ -531,6 +553,26 @@ describe('Snap Validate Tests', () => {
     test('should default to US format for unknown country', () => {
       const result = validators.zipCode('12345', 'unknown').validate();
       expect(result.isValid).toBe(true);
+    });
+
+    test('should warn once per unknown zipCode country and fall back to us', () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        expect(validators.zipCode('12345', 'au').validate().isValid).toBe(true);
+        expect(validators.zipCode('12345', 'au').validate().isValid).toBe(true);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy).toHaveBeenCalledWith(
+          "snap-validate: Unknown zipCode country 'au'; falling back to 'us'."
+        );
+
+        warnSpy.mockClear();
+        validators.zipCode('12345', 'us').validate();
+        validators.zipCode('K1A 0A6', 'ca').validate();
+        validators.zipCode('SW1A 1AA', 'uk').validate();
+        expect(warnSpy).not.toHaveBeenCalled();
+      } finally {
+        warnSpy.mockRestore();
+      }
     });
 
     test('should reject empty zip code', () => {
