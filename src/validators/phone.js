@@ -1,12 +1,23 @@
 const { BaseValidator } = require('../core/BaseValidator');
 const { safeRegexTestSync } = require('../utils/safeRegex');
 
+const phoneRegex = {
+  us: /^[+]?[1]?[0-9]{10}$/,
+  international: /^[+][1-9][0-9]{7,14}$/,
+  simple: /^[0-9]{10,15}$/
+};
+
+const warnedFormats = new Set();
+
 const phone = (value, format = 'us') => {
-  const phoneRegex = {
-    us: /^[+]?[1]?[0-9]{10}$/,
-    international: /^[+][1-9][0-9]{7,14}$/,
-    simple: /^[0-9]{10,15}$/
-  };
+  const isKnown = Object.prototype.hasOwnProperty.call(phoneRegex, format);
+  if (!isKnown && !warnedFormats.has(format)) {
+    warnedFormats.add(format);
+    // eslint-disable-next-line no-console
+    console.warn(
+      `snap-validate: Unknown phone format '${format}'; falling back to 'simple'.`
+    );
+  }
 
   return new BaseValidator(value)
     .required('Phone number is required')
@@ -18,7 +29,7 @@ const phone = (value, format = 'us') => {
       }
 
       const cleaned = String(val).replace(/[^+0-9]/g, '');
-      const regex = phoneRegex[format] || phoneRegex.simple;
+      const regex = isKnown ? phoneRegex[format] : phoneRegex.simple;
 
       if (!safeRegexTestSync(regex, cleaned)) {
         return 'Invalid phone number format';

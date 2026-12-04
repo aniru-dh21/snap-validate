@@ -260,6 +260,8 @@ validators.phone('+1234567890', 'international').validate();
 validators.phone('1234567890', 'simple').validate();
 ```
 
+Supported formats: `'us'` (default), `'international'`, and `'simple'`. Unknown format codes log a one-time `console.warn` and fall back to `'simple'`.
+
 ### Credit Card Validation
 
 ```javascript
@@ -314,6 +316,8 @@ validators.zipCode('K1A 0A6', 'ca').validate();
 // UK postal code
 validators.zipCode('SW1A 1AA', 'uk').validate();
 ```
+
+Supported country codes: `'us'` (default), `'ca'`, and `'uk'`. Unknown country codes log a one-time `console.warn` and fall back to `'us'`.
 
 ## Advanced Validation Features
 
