@@ -1,6 +1,6 @@
 /**
  * Snap Validate - Enhanced Lightweight validator library
- * @version 0.4.4 - Standard Schema Integration
+ * Standard Schema Integration
  */
 
 const { BaseValidator } = require('./core/BaseValidator');

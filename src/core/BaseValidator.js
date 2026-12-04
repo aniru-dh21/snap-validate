@@ -202,7 +202,7 @@ class BaseValidator {
           }
         } else {
           return new ValidationResult(false, [
-            this._formatError('Value must be a string, array or number')
+            this._formatError('Value must be a string, array, or number')
           ]);
         }
       }

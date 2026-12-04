@@ -897,7 +897,7 @@ describe('Snap Validate Tests', () => {
       const result = new BaseValidator({}).max(5).validate();
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain(
-        'Value must be a string, array or number'
+        'Value must be a string, array, or number'
       );
     });
 
