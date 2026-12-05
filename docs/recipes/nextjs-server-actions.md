@@ -15,6 +15,7 @@ npm install snap-validate next react react-dom
 A server action receives the submitted `FormData`. Convert it with `Object.fromEntries` and hand it to `safeParse`:
 
 ```js
+// app/actions.js
 'use server';
 
 import { validators, safeParse } from 'snap-validate';
@@ -41,6 +42,7 @@ export async function signup(previousState, formData) {
 `useActionState` gives the form the action's return value and a submit handler:
 
 ```js
+// app/page.js
 'use client';
 
 import { useActionState } from 'react';
@@ -97,9 +99,23 @@ A valid submission returns `{ "errors": {}, "created": "ana@example.com" }`, whe
 
 ## Async checks
 
-`safeParseAsync` works the same way and runs async rules, so a database check fits in the schema:
+A database check is an async rule, and `safeParse` cannot run one — it throws with
+`safeParse: this schema has async rules; use safeParseAsync instead`. Declare the rule with
+`customAsync` and use `safeParseAsync`:
 
 ```js
+// app/actions.js
+import { validators, safeParseAsync } from 'snap-validate';
+
+const signupSchema = {
+  email: (value) =>
+    validators.email(value).customAsync(
+      async (email) => !(await isEmailTaken(email)),
+      'Email is already registered'
+    ),
+  age: (value) => validators.numeric(value).transform(Number).min(18, 'You must be 18 or older')
+};
+
 export async function signup(previousState, formData) {
   const result = await safeParseAsync(signupSchema, Object.fromEntries(formData));
   if (!result.success) {
@@ -109,4 +125,5 @@ export async function signup(previousState, formData) {
 }
 ```
 
-Keep the action `async` either way: a server action always returns a promise.
+`safeParseAsync` returns the same `{ success, data, error }` shape, so the client component does not
+change. Keep the action `async` either way: a server action always returns a promise.
