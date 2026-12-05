@@ -53,6 +53,32 @@ describe('equals / oneOf / between on an optional value', () => {
   });
 });
 
+describe('between coercion of non-numeric values', () => {
+  // `Number()` maps null, false, [] and their friends to 0, so a range that
+  // includes 0 would accept them without an explicit guard. The maintainer
+  // flagged this when reviewing the `parseFloat` -> `Number` change (#61), and
+  // it is exactly the kind of hole a coverage PR should pin.
+  test('non-numeric values are rejected by a range that includes zero', () => {
+    for (const value of [null, undefined, false, true, [], [5], '', '   ']) {
+      const result = new BaseValidator(value).between(0, 99).validate();
+      expect({ value: String(value), valid: result.isValid }).toEqual({
+        value: String(value),
+        valid: false
+      });
+      expect(result.errors).toEqual(['Must be between 0 and 99']);
+    }
+  });
+
+  test('real numbers and numeric strings still pass', () => {
+    for (const value of [0, 99, '0', '99', ' 42 ']) {
+      expect({
+        value,
+        valid: new BaseValidator(value).between(0, 99).validate().isValid
+      }).toEqual({ value, valid: true });
+    }
+  });
+});
+
 describe('transform error path', () => {
   test('a throwing transform is reported with its message', () => {
     const result = new BaseValidator(1)
