@@ -218,6 +218,32 @@ describe('Phase 1: New Methods', () => {
     const result = new BaseValidator('25').between(18, 65).validate();
     expect(result.isValid).toBe(true);
   });
+
+  test.each(['12abc', '1e', '12 apples', true, [12]])(
+    'between() - rejects non-numeric value %j',
+    (value) => {
+      const result = new BaseValidator(value).between(1, 99).validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toEqual(['Must be between 1 and 99']);
+    }
+  );
+
+  test.each(['12', ' 12 ', '12.5', 12, '0x0A'])(
+    'between() - accepts numeric value %j',
+    (value) => {
+      const result = new BaseValidator(value).between(1, 99).validate();
+      expect(result.isValid).toBe(true);
+    }
+  );
+
+  test.each(['', ' ', '   ', null, false, []])(
+    'between() - rejects %j even when the range includes 0',
+    (value) => {
+      const result = new BaseValidator(value).between(0, 99).validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toEqual(['Must be between 0 and 99']);
+    }
+  );
 });
 
 describe('Phase 1: Error Context', () => {

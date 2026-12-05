@@ -146,8 +146,14 @@ class BaseValidator {
         return new ValidationResult(true);
       }
 
+      // Number() reads '', null and [] as 0, so only convert non-blank strings
+      const v = this.value;
       const numValue =
-        typeof this.value === 'number' ? this.value : parseFloat(this.value);
+        typeof v === 'number'
+          ? v
+          : typeof v === 'string' && v.trim() !== ''
+            ? Number(v)
+            : NaN;
 
       if (isNaN(numValue) || numValue < min || numValue > max) {
         return new ValidationResult(false, [

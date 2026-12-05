@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`between` rejects partly numeric strings** - values such as `12abc` or `1e` were read as `12` and `1` and passed. The whole string must now be a number, and values that are neither a number nor a string (such as `[12]`) are rejected. Unsigned hexadecimal, binary and octal strings such as `0x0A` are now read by their value (10) instead of as `0`. ([#61](https://github.com/aniru-dh21/snap-validate/issues/61))
 - **`requireSpecialChars` accepts common symbols** - the special-character check was an explicit list (`!@#$%^&*(),.?":{}|<>`), so passwords like `Pass-word1` or `Pass_word1` were rejected. Any character that is not an ASCII letter, digit or whitespace now counts, which also covers `=`, `+`, `[`, `]`, `/`, `\`, `~`, `` ` ``, `'` and `;` (and non-ASCII characters such as `ä`). A space on its own still does not count. This makes validation more permissive: passwords that were rejected before may now pass, but nothing that passed before will fail. ([#53](https://github.com/aniru-dh21/snap-validate/issues/53))
 - **`creditCard` accepts dashes** - card numbers written as `4111-1111-1111-1111` (or mixed, like `4111 1111-1111 1111`) were rejected with "Credit card must be 13-19 digits". Dashes and spaces are now stripped before the digit and Luhn checks. Letters and other punctuation still fail. ([#58](https://github.com/aniru-dh21/snap-validate/issues/58))
 
