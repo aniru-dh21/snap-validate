@@ -29,8 +29,11 @@ const password = (value, options = {}) => {
     validator.pattern(/\d/, 'Password must contain at least one number');
   }
   if (requireSpecialChars) {
+    // Any character that is not a letter, digit or whitespace counts as
+    // special, so `-`, `_`, `=`, `+`, brackets, slashes and friends are not
+    // rejected (see #53). A space on its own still does not count.
     validator.pattern(
-      /[!@#$%^&*(),.?":{}|<>]/,
+      /[^A-Za-z0-9\s]/,
       'Password must contain at least one special character'
     );
   }
