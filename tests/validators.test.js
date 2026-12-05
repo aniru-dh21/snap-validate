@@ -606,6 +606,31 @@ describe('Snap Validate Tests', () => {
       expect(result.errors).toContain('Invalid zip code format');
     });
 
+    test('should validate Australian postcode', () => {
+      const result = validators.zipCode('2000', 'au').validate();
+      expect(result.isValid).toBe(true);
+    });
+    test('should validate Australian postcode with a leading zero', () => {
+      // Northern Territory codes start with 0, e.g. 0800 Darwin.
+      const result = validators.zipCode('0800', 'au').validate();
+      expect(result.isValid).toBe(true);
+    });
+    test('should reject an Australian postcode with 5 digits', () => {
+      const result = validators.zipCode('08000', 'au').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+    test('should reject an Australian postcode with 3 digits', () => {
+      const result = validators.zipCode('800', 'au').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+    test('should reject ZIP+4 format for Australia', () => {
+      // 12345-6789 is valid for `us`, so this case fails without the `au` entry.
+      const result = validators.zipCode('12345-6789', 'au').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
     test('should validate Indian PIN code', () => {
       const result = validators.zipCode('110001', 'in').validate();
       expect(result.isValid).toBe(true);

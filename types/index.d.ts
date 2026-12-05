@@ -81,7 +81,7 @@ declare module 'snap-validate' {
   /**
    * Country codes for zip code validation
    */
-  export type CountryCode = 'us' | 'ca' | 'uk' | 'in' | 'de';
+  export type CountryCode = 'us' | 'ca' | 'uk' | 'in' | 'de' | 'au';
 
   /**
    * Custom validation function that returns boolean, an error string, or a

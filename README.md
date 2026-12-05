@@ -322,6 +322,8 @@ validators.zipCode('10115', 'de').validate();
 
 // Indian PIN code
 validators.zipCode('110001', 'in').validate();
+// Australian postcode (leading zeros are valid)
+validators.zipCode('0800', 'au').validate();
 ```
 
 ## Advanced Validation Features

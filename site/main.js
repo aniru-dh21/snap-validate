@@ -37,7 +37,8 @@ const postcodeSamples = {
   ca: ['K1A 0B6', 'K1A 0B'],
   uk: ['SW1A 1AA', 'SW1A'],
   de: ['10115', '1011'],
-  in: ['110001', '012345']
+  in: ['110001', '012345'],
+  au: ['0800', '08000']
 };
 
 const passwordDefaults = {
@@ -95,7 +96,8 @@ const PRESETS = {
           ['us', 'United States'],
           ['ca', 'Canada'],
           ['de', 'Germany'],
-          ['in', 'India']
+          ['in', 'India'],
+          ['au', 'Australia']
         ]
       }
     ],
