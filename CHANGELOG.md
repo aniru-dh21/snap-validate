@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Changed
+- **`requireSpecialChars` accepts common symbols** - the special-character check was an explicit list (`!@#$%^&*(),.?":{}|<>`), so passwords like `Pass-word1` or `Pass_word1` were rejected. Any character that is not a letter, digit or whitespace now counts, which also covers `=`, `+`, `[`, `]`, `/`, `\`, `~`, `` ` ``, `'` and `;`. A space on its own still does not count. This accepts passwords that were previously rejected, so a form that relied on the old list gets stricter input validation relaxed rather than tightened. ([#53](https://github.com/aniru-dh21/snap-validate/issues/53))
+
 ## [0.5.1] - 2026-11-03
 
 ### Added

@@ -410,6 +410,46 @@ describe('Snap Validate Tests', () => {
       );
     });
 
+    test('should count common symbols as special characters (#53)', () => {
+      // The single-quote symbol is written as an escape so the file keeps
+      // singlequoted strings (the repo's lint rule does not enable avoidEscape).
+      const symbols = [
+        '-',
+        '_',
+        '=',
+        '+',
+        '[',
+        ']',
+        '/',
+        '\\',
+        '~',
+        '`',
+        // Unicode escape: the repo's prettier config rewrites a literal "'" to
+        // double quotes, which the eslint `quotes: single` rule then rejects.
+        '\u0027',
+        ';'
+      ];
+      for (const symbol of symbols) {
+        const result = validators
+          .password(`Pass${symbol}word1`, { requireSpecialChars: true })
+          .validate();
+        expect({ symbol, errors: result.errors }).toEqual({
+          symbol,
+          errors: []
+        });
+      }
+    });
+
+    test('should not count whitespace as a special character (#53)', () => {
+      const result = validators
+        .password('Pass word1', { requireSpecialChars: true })
+        .validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain(
+        'Password must contain at least one special character'
+      );
+    });
+
     test('should validate password with custom options disabled', () => {
       const result = validators
         .password('weakpass', {
