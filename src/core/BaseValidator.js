@@ -146,8 +146,18 @@ class BaseValidator {
         return new ValidationResult(true);
       }
 
+      // Number() rather than parseFloat(): parseFloat stops at the first
+      // non-numeric character, so '12abc' became 12 and passed validation.
+      // Number('') and Number('   ') are 0, so a blank value is rejected
+      // explicitly to keep the previous behaviour.
+      if (typeof this.value === 'string' && this.value.trim() === '') {
+        return new ValidationResult(false, [
+          this._formatError(message || defaultMessage)
+        ]);
+      }
+
       const numValue =
-        typeof this.value === 'number' ? this.value : parseFloat(this.value);
+        typeof this.value === 'number' ? this.value : Number(this.value);
 
       if (isNaN(numValue) || numValue < min || numValue > max) {
         return new ValidationResult(false, [

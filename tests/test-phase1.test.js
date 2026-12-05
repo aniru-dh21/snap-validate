@@ -218,6 +218,44 @@ describe('Phase 1: New Methods', () => {
     const result = new BaseValidator('25').between(18, 65).validate();
     expect(result.isValid).toBe(true);
   });
+  test('between() - rejects a string with junk after the number (#61)', () => {
+    for (const value of ['12abc', '1e', '12 34', '25px']) {
+      const result = new BaseValidator(value).between(1, 99).validate();
+      expect({ value, valid: result.isValid }).toEqual({ value, valid: false });
+    }
+  });
+
+  test('between() - still accepts plain, padded and decimal strings (#61)', () => {
+    for (const value of ['12', ' 12 ', '12.5', 12]) {
+      const result = new BaseValidator(value).between(1, 99).validate();
+      expect({ value, valid: result.isValid }).toEqual({ value, valid: true });
+    }
+  });
+
+  test('between() - a blank string still fails when not optional (#61)', () => {
+    for (const value of ['', '   ']) {
+      const result = new BaseValidator(value).between(1, 99).validate();
+      expect({ value, valid: result.isValid }).toEqual({ value, valid: false });
+    }
+  });
+
+  test('between() - a blank optional value is still skipped (#61)', () => {
+    expect(
+      new BaseValidator('').between(1, 99).optional().validate().isValid
+    ).toBe(true);
+    expect(
+      new BaseValidator('   ').between(1, 99).optional().validate().isValid
+    ).toBe(false);
+  });
+
+  test('between() - Number() semantics are documented, not accidental', () => {
+    // Number('0x10') is 16, so a hex string is inside 1..99. This is a
+    // consequence of using Number() as the issue asks; recorded here so the
+    // behaviour is a decision rather than a surprise.
+    expect(new BaseValidator('0x10').between(1, 99).validate().isValid).toBe(
+      true
+    );
+  });
 });
 
 describe('Phase 1: Error Context', () => {
