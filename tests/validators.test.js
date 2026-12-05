@@ -410,6 +410,30 @@ describe('Snap Validate Tests', () => {
       );
     });
 
+    test.each(['-', '_', '=', '+', '[', ']', '/', '\\', '~', '`', '\'', ';'])(
+      'should accept %s as a special character when required',
+      (symbol) => {
+        const result = validators
+          .password(`Pass${symbol}word1`, {
+            requireSpecialChars: true
+          })
+          .validate();
+        expect(result.isValid).toBe(true);
+      }
+    );
+
+    test('should not count spaces as special characters when required', () => {
+      const result = validators
+        .password('Pass word1', {
+          requireSpecialChars: true
+        })
+        .validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain(
+        'Password must contain at least one special character'
+      );
+    });
+
     test('should validate password with custom options disabled', () => {
       const result = validators
         .password('weakpass', {

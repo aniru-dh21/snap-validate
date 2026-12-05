@@ -30,7 +30,7 @@ const password = (value, options = {}) => {
   }
   if (requireSpecialChars) {
     validator.pattern(
-      /[!@#$%^&*(),.?":{}|<>]/,
+      /[^A-Za-z0-9\s]/,
       'Password must contain at least one special character'
     );
   }

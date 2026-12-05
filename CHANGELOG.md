@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Password `requireSpecialChars` accepts common symbols** - `validators.password(..., { requireSpecialChars: true })` now treats any character that is not a letter, digit, or whitespace (`/[^A-Za-z0-9\s]/`) as a special character, so symbols like `-`, `_`, `=`, `+`, `[`, `]`, `/`, `\`, `~`, `` ` ``, `'`, and `;` count while spaces alone do not.
+
 ## [0.5.1] - 2026-11-03
 
 ### Added
