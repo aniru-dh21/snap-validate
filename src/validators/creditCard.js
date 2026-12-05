@@ -5,10 +5,8 @@ const luhnCheck = (num) => {
   let sum = 0;
   let isEven = false;
 
-  const cleanNum = String(num).replace(/\s/g, '');
-
-  for (let i = cleanNum.length - 1; i >= 0; i--) {
-    let digit = parseInt(cleanNum[i], 10);
+  for (let i = num.length - 1; i >= 0; i--) {
+    let digit = parseInt(num[i], 10);
 
     if (isEven) {
       digit *= 2;
@@ -32,7 +30,7 @@ const creditCard = (value) => {
         return true;
       }
 
-      const cleanValue = String(val).replace(/\s/g, '');
+      const cleanValue = String(val).replace(/[\s-]/g, '');
 
       if (!safeRegexTestSync(/^\d{13,19}$/, cleanValue)) {
         return 'Credit card must be 13-19 digits';

@@ -302,6 +302,34 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Credit card number is required');
     });
+
+    test('should validate a dashed credit card number', () => {
+      const result = validators.creditCard('4111-1111-1111-1111').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate a credit card number mixing spaces and dashes', () => {
+      const result = validators.creditCard('4111 1111-1111 1111').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should still reject letters after cleaning dashes', () => {
+      const result = validators.creditCard('4111-abcd-1111-1111').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Credit card must be 13-19 digits');
+    });
+
+    test('should still reject other punctuation', () => {
+      const result = validators.creditCard('4111.1111.1111.1111').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Credit card must be 13-19 digits');
+    });
+
+    test('should reject a dashed number that fails Luhn', () => {
+      const result = validators.creditCard('4111-1111-1111-1112').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid credit card number');
+    });
   });
 
   describe('URL Validation', () => {
@@ -1338,8 +1366,7 @@ describe('Snap Validate Tests', () => {
 
     test('should handle credit card with mixed format', () => {
       const result = validators.creditCard('4532-0151-1283-0366').validate();
-      expect(result.isValid).toBe(false); // Should fail due to non-digit characters
-      expect(result.errors).toContain('Credit card must be 13-19 digits');
+      expect(result.isValid).toBe(true); // Dashes are accepted and stripped before the digit/Luhn checks
     });
   });
 

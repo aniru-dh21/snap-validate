@@ -265,6 +265,9 @@ validators.phone('1234567890', 'simple').validate();
 ```javascript
 // Uses Luhn algorithm
 validators.creditCard('4532015112830366').validate();
+
+// Spaces and dashes are fine too
+validators.creditCard('4532-0151-1283-0366').validate();
 ```
 
 ### URL Validation
