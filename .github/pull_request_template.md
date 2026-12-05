@@ -16,8 +16,9 @@ Closes #<!-- issue number, if there is one -->
 
 ## Checklist
 
+- [ ] I was assigned to the linked issue (not needed for typo or one-line doc fixes)
 - [ ] `npm run test:coverage` passes (this is what CI runs, not just `npm test`)
-- [ ] `npm run lint` passes
+- [ ] `npm run lint` and `npm run format:check` pass
 - [ ] New or changed behaviour has tests
 - [ ] If the public API changed: `types/index.d.ts` and `test-types.ts` are updated, and `npm run type-check` passes
 - [ ] If I added code to the library: `npm run size` is still under the 5 kB budget

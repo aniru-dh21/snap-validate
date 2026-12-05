@@ -1,3 +1,6 @@
+// Formatting (quotes, semicolons, indentation, line endings) is Prettier's
+// job: see .prettierrc. ESLint here only checks for likely bugs, so the two
+// tools never fight over the same code.
 const js = require('@eslint/js');
 const globals = require('globals');
 
@@ -23,16 +26,12 @@ module.exports = [
       }
     },
     rules: {
-      indent: ['error', 2],
-      'linebreak-style': ['error', 'unix'],
-      quotes: ['error', 'single'],
-      semi: ['error', 'always'],
       'no-unused-vars': 'error',
       'no-console': 'warn'
     }
   },
 
-  // ESM entry point (esm/*.mjs): same style rules, module syntax
+  // ESM entry point (esm/*.mjs): module syntax
   {
     files: ['**/*.mjs'],
     languageOptions: {
@@ -40,10 +39,6 @@ module.exports = [
       sourceType: 'module'
     },
     rules: {
-      indent: ['error', 2],
-      'linebreak-style': ['error', 'unix'],
-      quotes: ['error', 'single'],
-      semi: ['error', 'always'],
       'no-unused-vars': 'error'
     }
   },

@@ -12,16 +12,33 @@ We love your input! We want to make contributing to Snap Validate as easy and tr
 
 We use GitHub to host code, to track issues and feature requests, as well as accept pull requests.
 
+## Working on an Issue
+
+To avoid two people spending time on the same fix, please **get assigned before you start**:
+
+1. **Comment on the issue** saying you'd like to work on it, for example: "I'd like to take this."
+2. **Wait until the maintainer assigns you.** This is usually within a day or two. Please don't open a pull request for an issue that's assigned to someone else, or before you've been assigned.
+3. **First-time contributors: one issue at a time.** Once your first pull request is merged, you're welcome to take on more.
+4. **Keep the issue updated.** If there's no activity (no comment, commit or draft pull request) for **7 days** after you're assigned, the maintainer may unassign you so someone else can pick it up. If you need more time, just say so in a comment. That's always fine.
+5. **Changed your mind?** Comment on the issue so it can go to someone else. No explanation needed.
+
+If more than one pull request is opened for the same issue, the one from the assigned contributor is reviewed first. Others may be closed. Please don't take it personally; it's only to keep things fair.
+
+**You don't need to be assigned for:** typo fixes, broken links and other one-line documentation fixes. Open the pull request directly.
+
+**Want to propose something new?** Open an issue first and wait for a reply before writing code, so we can agree on the approach.
+
 ## Pull Requests
 
 Pull requests are the best way to propose changes to the codebase. We actively welcome your pull requests:
 
-1. Fork the repo and create your branch from `main`.
-2. If you've added code that should be tested, add tests.
-3. If you've changed APIs, update the documentation.
-4. Ensure the test suite passes.
-5. Make sure your code lints.
-6. Open the pull request. The template has a short checklist to go through.
+1. Make sure you're assigned to the issue (see [Working on an Issue](#working-on-an-issue)).
+2. Fork the repo and create your branch from `main`.
+3. If you've added code that should be tested, add tests.
+4. If you've changed APIs, update the documentation.
+5. Ensure the test suite passes.
+6. Make sure your code lints.
+7. Open the pull request and link the issue (for example, "Closes #12"). The template has a short checklist to go through.
 
 ## Setting Up Development Environment
 
@@ -56,6 +73,7 @@ npm test
    npm run test:coverage    # Run tests with coverage
    npm run lint             # Check for linting errors
    npm run lint:fix         # Fix linting errors automatically
+   npm run format:check     # Check formatting (CI runs this)
    ```
 
 4. **Commit your changes**
@@ -91,16 +109,17 @@ test: add edge cases for email validation
 
 ## Code Style
 
-We use ESLint and Prettier to maintain consistent code style:
+Formatting is handled by [Prettier](https://prettier.io/) (settings in `.prettierrc`): single quotes, semicolons, 2-space indentation and an 80-character line width. ESLint only checks for likely bugs, not formatting.
 
-- Use single quotes for strings
-- Use semicolons
-- 2-space indentation
-- Maximum line length of 80 characters
-- Use camelCase for variables and functions
-- Use PascalCase for classes
+You don't need to format by hand. The pre-commit hook runs both tools on the files you commit, and you can run them yourself:
 
-Run `npm run format` to auto-format your code.
+```bash
+npm run format        # format all files
+npm run format:check  # check formatting without changing anything (CI runs this)
+npm run lint          # check for likely bugs
+```
+
+Naming: use camelCase for variables and functions and PascalCase for classes.
 
 ## Testing Guidelines
 

@@ -62,6 +62,9 @@ jobs:
       - name: Run linting
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Type-check declarations
         run: npm run type-check
 
