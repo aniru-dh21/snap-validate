@@ -156,7 +156,9 @@
                     </form>
 
                     <div class="output">
-                        <pre class="code" tabindex="0" aria-label="Schema used by this form"><code><span class="k">const</span> signup = {
+                        <pre class="code" tabindex="0" aria-label="Schema used by this form"><code><span class="k">import</span> { validators, safeParse } <span class="k">from</span> <span class="s">'snap-validate'</span>;
+
+<span class="k">const</span> signup = {
   email: validators.email,
   phone: (v) =&gt; validators.phone(v, <span class="s">'international'</span>),
   postcode: (v) =&gt; validators.zipCode(v, <span class="s" id="schema-country">'uk'</span>),
@@ -191,6 +193,17 @@
 <span class="k">const</span> form = useForm({ resolver: standardSchemaResolver(signup) });
 <span class="c">// errors.email.message -&gt; 'Invalid email format'</span></code></pre>
             </div>
+            <p class="section-lede">Step-by-step recipes, each tested against the framework's current release:
+                <a href="https://github.com/aniru-dh21/snap-validate/blob/main/docs/recipes/react-hook-form.md">React
+                    Hook Form</a>,
+                <a href="https://github.com/aniru-dh21/snap-validate/blob/main/docs/recipes/tanstack-form.md">TanStack
+                    Form</a>,
+                <a href="https://github.com/aniru-dh21/snap-validate/blob/main/docs/recipes/trpc.md">tRPC</a>,
+                <a href="https://github.com/aniru-dh21/snap-validate/blob/main/docs/recipes/hono.md">Hono</a>,
+                <a href="https://github.com/aniru-dh21/snap-validate/blob/main/docs/recipes/express.md">Express</a> and
+                <a href="https://github.com/aniru-dh21/snap-validate/blob/main/docs/recipes/nextjs-server-actions.md">Next.js
+                    server actions</a>.
+            </p>
         </section>
 
         <section class="wrap prose-section why" aria-labelledby="why-title">
@@ -198,8 +211,9 @@
             <dl class="reasons">
                 <div>
                     <dt>No regexes to write</dt>
-                    <dd>Presets cover email, US and international phone numbers, card numbers with a Luhn check, US,
-                        Canadian and UK postcodes, and password rules you can configure.</dd>
+                    <dd>Presets cover email, US and international phone numbers, card numbers with a Luhn check,
+                        postcodes for the US, Canada, the UK, Germany, India and Australia, and password rules you can
+                        configure.</dd>
                 </div>
                 <div>
                     <dt>Plain JavaScript</dt>

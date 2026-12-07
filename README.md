@@ -38,7 +38,7 @@ const form = useForm({ resolver: standardSchemaResolver(signup) });
 // errors.email.message -> 'Invalid email format'
 ```
 
-Step-by-step recipes, each tested against the framework's current release: [React Hook Form](docs/recipes/react-hook-form.md), [TanStack Form](docs/recipes/tanstack-form.md), [tRPC](docs/recipes/trpc.md), [Hono](docs/recipes/hono.md) and [Express](docs/recipes/express.md).
+Step-by-step recipes, each tested against the framework's current release: [React Hook Form](docs/recipes/react-hook-form.md), [TanStack Form](docs/recipes/tanstack-form.md), [tRPC](docs/recipes/trpc.md), [Hono](docs/recipes/hono.md), [Express](docs/recipes/express.md) and [Next.js server actions](docs/recipes/nextjs-server-actions.md).
 
 ### Why snap-validate?
 
@@ -322,9 +322,12 @@ validators.zipCode('10115', 'de').validate();
 
 // Indian PIN code
 validators.zipCode('110001', 'in').validate();
+
 // Australian postcode (leading zeros are valid)
 validators.zipCode('0800', 'au').validate();
 ```
+
+Country codes work in any case (`'in'` or `'IN'`). An unsupported code fails with `Unsupported country code: fr` rather than being checked against another country's format. The same applies to `phone()` formats.
 
 ## Advanced Validation Features
 

@@ -715,6 +715,10 @@ nav a:hover {
     max-width: 46rem;
 }
 
+.install-block+.section-lede {
+    margin-top: 1.5rem;
+}
+
 .why {
     padding-bottom: clamp(3rem, 7vw, 5.5rem);
 }

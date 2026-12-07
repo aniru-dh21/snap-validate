@@ -7,11 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-06
+
+### Added
+
+- **More postcode countries** - `zipCode()` now supports India (`'in'`, 6-digit PIN codes not starting with 0), Germany (`'de'`, 5 digits) and Australia (`'au'`, 4 digits), alongside `us`, `ca` and `uk`. ([#45](https://github.com/aniru-dh21/snap-validate/pull/45), [#50](https://github.com/aniru-dh21/snap-validate/pull/50), [#64](https://github.com/aniru-dh21/snap-validate/pull/64))
+- **Country and format codes in any case** - `zipCode(value, 'IN')` and `phone(value, 'US')` now work the same as the lowercase codes. The TypeScript types accept both.
+- **Playground presets** for `alphanumeric` and `numeric`, and the new postcode countries, on the [website](https://aniru-dh21.github.io/snap-validate/). ([#38](https://github.com/aniru-dh21/snap-validate/pull/38))
+- **Docs** - the README's Browser Usage section now covers both the CommonJS and ESM entry points and loading from esm.sh. ([#47](https://github.com/aniru-dh21/snap-validate/pull/47)) The project also has a Code of Conduct and a pull request template.
+
+### Changed
+
+- **`max()` type-error message** - now reads "Value must be a string, array, or number", matching `min()` (it had no comma before "or"). Only matters if your code compares this exact text. ([#43](https://github.com/aniru-dh21/snap-validate/pull/43))
+
 ### Fixed
 
-- **`between` rejects partly numeric strings** - values such as `12abc` or `1e` were read as `12` and `1` and passed. The whole string must now be a number, and values that are neither a number nor a string (such as `[12]`) are rejected. Unsigned hexadecimal, binary and octal strings such as `0x0A` are now read by their value (10) instead of as `0`. ([#61](https://github.com/aniru-dh21/snap-validate/issues/61))
+- **Unknown country or format codes were silently replaced** - `zipCode('12345', 'fr')` was checked as a US ZIP code and passed, and `phone(value, 'zz')` fell back to the `simple` format. They now fail with `Unsupported country code: fr` or `Unsupported phone format: zz`, so a typo in the code shows up instead of validating against the wrong rules. Calling `zipCode(value)` or `phone(value)` with no code still defaults to US. An empty value still reports only the "required" error.
+- **`between` rejects partly numeric strings** - values such as `12abc` or `1e` were read as `12` and `1` and passed. A string must now be a plain decimal number: an optional sign, digits, an optional fraction and an optional exponent, with surrounding spaces allowed (`'12'`, `' -3.5 '`, `'1e3'`). Hexadecimal, binary and octal strings (`'0x10'`), `'Infinity'`, and values that are neither a number nor a string (such as `[12]`) are rejected. ([#61](https://github.com/aniru-dh21/snap-validate/issues/61))
 - **`requireSpecialChars` accepts common symbols** - the special-character check was an explicit list (`!@#$%^&*(),.?":{}|<>`), so passwords like `Pass-word1` or `Pass_word1` were rejected. Any character that is not an ASCII letter, digit or whitespace now counts, which also covers `=`, `+`, `[`, `]`, `/`, `\`, `~`, `` ` ``, `'` and `;` (and non-ASCII characters such as `ä`). A space on its own still does not count. This makes validation more permissive: passwords that were rejected before may now pass, but nothing that passed before will fail. ([#53](https://github.com/aniru-dh21/snap-validate/issues/53))
 - **`creditCard` accepts dashes** - card numbers written as `4111-1111-1111-1111` (or mixed, like `4111 1111-1111 1111`) were rejected with "Credit card must be 13-19 digits". Dashes and spaces are now stripped before the digit and Luhn checks. Letters and other punctuation still fail. ([#58](https://github.com/aniru-dh21/snap-validate/issues/58))
+
+### Security
+
+- Development dependencies only: `npm audit` now reports no vulnerabilities. The low-severity `deepmerge` advisory mentioned in 0.5.1 no longer appears.
 
 ## [0.5.1] - 2026-11-03
 
