@@ -100,6 +100,42 @@ jobs:
       - name: Check for vulnerabilities
         run: npx audit-ci --moderate
 
+  pack-smoke:
+    # Users install the tarball from `npm pack`, not the repo sources: if a
+    # file were missing from "files" in package.json, or the exports map
+    # pointed at the wrong path, the unit tests would still pass and the
+    # broken package would be published. This job packs and installs the
+    # real tarball first, on one Node version to save CI time (#76).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pack the package
+        run: npm pack --silent
+
+      - name: Smoke-test the packed tarball
+        run: |
+          TARBALL="$(ls snap-validate-*.tgz)"
+          rm -rf /tmp/pack-smoke && mkdir -p /tmp/pack-smoke && cd /tmp/pack-smoke
+          npm init -y --silent
+          npm install "$GITHUB_WORKSPACE/$TARBALL" typescript --no-audit --no-fund --silent
+          node -e "const sv = require('snap-validate'); for (const name of ['validators', 'safeParse', 'toStandardSchema']) { if (typeof sv[name] === 'undefined') throw new Error('require: missing export ' + name); } console.log('require() exposes validators, safeParse, toStandardSchema');"
+          node --input-type=module -e "import * as sv from 'snap-validate'; for (const name of ['validators', 'safeParse', 'toStandardSchema']) { if (typeof sv[name] === 'undefined') throw new Error('import: missing export ' + name); } console.log('import() exposes validators, safeParse, toStandardSchema');"
+          printf '%s\n' "import { validators, safeParse, toStandardSchema } from 'snap-validate';" "const result = safeParse({ email: validators.email }, { email: 'a@b.com' });" "const std = toStandardSchema({ email: validators.email });" "if (!result.success) throw new Error('safeParse failed');" "if (!std['~standard']) throw new Error('toStandardSchema failed');" > smoke.ts
+          npx tsc smoke.ts --module nodenext --moduleResolution nodenext --target es2022 --strict --noEmit
+
   publish:
     needs: [test, lint, security]
     runs-on: ubuntu-latest
