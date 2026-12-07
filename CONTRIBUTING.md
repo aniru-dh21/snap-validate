@@ -35,10 +35,11 @@ Pull requests are the best way to propose changes to the codebase. We actively w
 1. Make sure you're assigned to the issue (see [Working on an Issue](#working-on-an-issue)).
 2. Fork the repo and create your branch from `main`.
 3. If you've added code that should be tested, add tests.
-4. If you've changed APIs, update the documentation.
-5. Ensure the test suite passes.
-6. Make sure your code lints.
-7. Open the pull request and link the issue (for example, "Closes #12"). The template has a short checklist to go through.
+4. If you've added or changed a validator or a regular expression, add a case to `tests/redos-stress.test.js` with long, awkward input for that pattern (see the existing cases for examples).
+5. If you've changed APIs, update the documentation.
+6. Ensure the test suite passes.
+7. Make sure your code lints.
+8. Open the pull request and link the issue (for example, "Closes #12"). The template has a short checklist to go through.
 
 ## Setting Up Development Environment
 
@@ -129,6 +130,8 @@ Naming: use camelCase for variables and functions and PascalCase for classes.
 - Include edge cases and error conditions
 - Use descriptive test names
 - Group related tests using `describe` blocks
+
+Awkward input is input that almost matches and then fails at the very end: a long run of characters the pattern accepts, followed by one it doesn't (for example `'1'.repeat(9990) + 'x'`). Stress-test cases in `tests/redos-stress.test.js` should use this kind of input, since it is the most likely to expose a slow pattern.
 
 ### Test Structure
 
