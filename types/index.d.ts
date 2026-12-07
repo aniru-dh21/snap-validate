@@ -270,13 +270,19 @@ declare module 'snap-validate' {
    */
   export interface Validators {
     email(value: string): BaseValidator;
-    phone(value: string, format?: PhoneFormat): BaseValidator;
+    phone(
+      value: string,
+      format?: PhoneFormat | Uppercase<PhoneFormat>
+    ): BaseValidator;
     creditCard(value: string): BaseValidator;
     url(value: string): BaseValidator;
     password(value: string, options?: PasswordOptions): BaseValidator;
     alphanumeric(value: string): BaseValidator;
     numeric(value: string): BaseValidator;
-    zipCode(value: string, country?: CountryCode): BaseValidator;
+    zipCode(
+      value: string,
+      country?: CountryCode | Uppercase<CountryCode>
+    ): BaseValidator;
   }
 
   /**
