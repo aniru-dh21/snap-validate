@@ -281,9 +281,9 @@ describe('Snap Validate Tests', () => {
       expect(validators.phone('+1 555 123 4567', 'us').validate().isValid).toBe(
         true
       );
-      expect(
-        validators.phone('+1-555-123-4567', 'us').validate().isValid
-      ).toBe(true);
+      expect(validators.phone('+1-555-123-4567', 'us').validate().isValid).toBe(
+        true
+      );
     });
 
     test('should accept format names in any case', () => {
