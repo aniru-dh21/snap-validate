@@ -6,6 +6,7 @@ const { password } = require('./password');
 const { alphanumeric } = require('./alphanumeric');
 const { numeric } = require('./numeric');
 const { zipCode } = require('./zipCode');
+const { uuid } = require('./uuid');
 
 module.exports = {
   email,
@@ -15,5 +16,6 @@ module.exports = {
   password,
   alphanumeric,
   numeric,
-  zipCode
+  zipCode,
+  uuid
 };

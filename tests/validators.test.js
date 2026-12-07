@@ -829,6 +829,57 @@ describe('Snap Validate Tests', () => {
     });
   });
 
+  describe('UUID Validation', () => {
+    test('should validate a version 4 UUID', () => {
+      const result = validators
+        .uuid('123e4567-e89b-42d3-a456-426614174000')
+        .validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate an uppercase UUID', () => {
+      const result = validators
+        .uuid('123E4567-E89B-42D3-A456-426614174000')
+        .validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate a version 1 UUID', () => {
+      const result = validators
+        .uuid('123e4567-e89b-12d3-a456-426614174000')
+        .validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should reject a UUID with version 9', () => {
+      const result = validators
+        .uuid('123e4567-e89b-92d3-a456-426614174000')
+        .validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid UUID format');
+    });
+
+    test('should reject a UUID with the wrong variant', () => {
+      const result = validators
+        .uuid('123e4567-e89b-42d3-c456-426614174000')
+        .validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid UUID format');
+    });
+
+    test('should reject a non-UUID string', () => {
+      const result = validators.uuid('not-a-uuid').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid UUID format');
+    });
+
+    test('should reject empty UUID', () => {
+      const result = validators.uuid('').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('UUID is required');
+    });
+  });
+
   describe('Schema Validation', () => {
     test('should validate complete valid schema', () => {
       const schema = {

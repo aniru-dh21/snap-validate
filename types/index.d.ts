@@ -283,6 +283,7 @@ declare module 'snap-validate' {
       value: string,
       country?: CountryCode | Uppercase<CountryCode>
     ): BaseValidator;
+    uuid(value: string): BaseValidator;
   }
 
   /**

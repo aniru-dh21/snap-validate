@@ -161,6 +161,13 @@ const PRESETS = {
     samples: () => ['123456', '123abc'],
     build: (value) => validators.numeric(value),
     call: () => ['numeric', []]
+  },
+  uuid: {
+    label: 'UUID',
+    idle: 'Type a UUID, or try an example.',
+    samples: () => ['123e4567-e89b-42d3-a456-426614174000', 'not-a-uuid'],
+    build: (value) => validators.uuid(value),
+    call: () => ['uuid', []]
   }
 };
 

@@ -332,6 +332,14 @@ validators.zipCode('75008', 'fr').validate();
 
 Country codes work in any case (`'in'` or `'IN'`). An unsupported code fails with `Unsupported country code: zz` rather than being checked against another country's format. The same applies to `phone()` formats.
 
+### UUID Validation
+
+```javascript
+// Versions 1 to 8, upper or lower case
+validators.uuid('123e4567-e89b-42d3-a456-426614174000').validate();
+validators.uuid('not-a-uuid').validate(); // { isValid: false, errors: ['Invalid UUID format'] }
+```
+
 ## Advanced Validation Features
 
 ### Conditional Validation
@@ -596,6 +604,7 @@ For quick prototypes without a bundler, you can load the package from a CDN that
 - `validators.alphanumeric(value)`
 - `validators.numeric(value)`
 - `validators.zipCode(value, country?)`
+- `validators.uuid(value)`
 
 ### TypeScript Types
 
