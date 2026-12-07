@@ -722,6 +722,28 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(false);
       expect(result.errors).toEqual(['Zip code is required']);
     });
+    test('should validate Brazilian CEP', () => {
+      const result = validators.zipCode('01310-100', 'br').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate Brazilian CEP with a leading zero', () => {
+      const result = validators.zipCode('01001-000', 'br').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should reject Brazilian CEP without a hyphen', () => {
+      const result = validators.zipCode('01310100', 'br').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Brazilian CEP with the hyphen in the wrong place', () => {
+      const result = validators.zipCode('0131-0100', 'br').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
     test('should validate Indian PIN code', () => {
       const result = validators.zipCode('110001', 'in').validate();
       expect(result.isValid).toBe(true);
