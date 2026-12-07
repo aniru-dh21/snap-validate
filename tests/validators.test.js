@@ -722,6 +722,29 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(false);
       expect(result.errors).toEqual(['Zip code is required']);
     });
+    test('should validate Japanese postal code', () => {
+      const result = validators.zipCode('100-0001', 'jp').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate Japanese postal code without a hyphen', () => {
+      // The code itself is 7 digits; the hyphen is only a writing convention.
+      const result = validators.zipCode('1000001', 'jp').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should reject Japanese postal code with the hyphen in the wrong place', () => {
+      const result = validators.zipCode('1000-001', 'jp').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Japanese postal code with 8 digits', () => {
+      const result = validators.zipCode('10000001', 'jp').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
     test('should validate Indian PIN code', () => {
       const result = validators.zipCode('110001', 'in').validate();
       expect(result.isValid).toBe(true);

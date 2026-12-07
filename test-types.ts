@@ -42,6 +42,7 @@ validators.zipCode('110001', 'in');
 validators.zipCode('0800', 'au');
 validators.zipCode('75008', 'fr');
 validators.zipCode('75008', 'FR');
+validators.zipCode('100-0001', 'jp');
 validators.zipCode('110001', 'IN');
 validators.phone('5551234567', 'US');
 // @ts-expect-error - unsupported phone format
