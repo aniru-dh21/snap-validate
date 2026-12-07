@@ -256,9 +256,30 @@ describe('Snap Validate Tests', () => {
       expect(validators.phone('').optional().validate().isValid).toBe(true);
     });
 
-    test('should use simple format for unknown format', () => {
+    test('should report an unknown format instead of guessing', () => {
       const result = validators.phone('1234567890', 'unknown').validate();
-      expect(result.isValid).toBe(true);
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toEqual(['Unsupported phone format: unknown']);
+    });
+
+    test('should accept format names in any case', () => {
+      expect(
+        validators.phone('+14155552671', 'INTERNATIONAL').validate().isValid
+      ).toBe(true);
+      expect(validators.phone('5551234567', 'US').validate().isValid).toBe(
+        true
+      );
+    });
+
+    test('should not treat object property names as formats', () => {
+      const result = validators.phone('1234567890', 'constructor').validate();
+      expect(result.errors).toEqual(['Unsupported phone format: constructor']);
+    });
+
+    test('should report only "required" for an empty phone with an unknown format', () => {
+      expect(validators.phone('', 'unknown').validate().errors).toEqual([
+        'Phone number is required'
+      ]);
     });
   });
 
@@ -660,9 +681,35 @@ describe('Snap Validate Tests', () => {
       expect(result.errors).toContain('Invalid zip code format');
     });
 
-    test('should default to US format for unknown country', () => {
-      const result = validators.zipCode('12345', 'unknown').validate();
-      expect(result.isValid).toBe(true);
+    test('should report an unknown country instead of checking as US', () => {
+      const result = validators.zipCode('12345', 'fr').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toEqual(['Unsupported country code: fr']);
+    });
+
+    test('should accept country codes in any case', () => {
+      expect(validators.zipCode('110001', 'IN').validate().isValid).toBe(true);
+      expect(validators.zipCode('SW1A 1AA', 'Uk').validate().isValid).toBe(
+        true
+      );
+    });
+
+    test('should still default to US when no country is given', () => {
+      expect(validators.zipCode('12345').validate().isValid).toBe(true);
+      expect(validators.zipCode('12345', undefined).validate().isValid).toBe(
+        true
+      );
+    });
+
+    test('should not treat object property names as countries', () => {
+      const result = validators.zipCode('12345', 'toString').validate();
+      expect(result.errors).toEqual(['Unsupported country code: toString']);
+    });
+
+    test('should report only "required" for an empty zip with an unknown country', () => {
+      expect(validators.zipCode('', 'fr').validate().errors).toEqual([
+        'Zip code is required'
+      ]);
     });
 
     test('should reject empty zip code', () => {
@@ -1402,9 +1449,9 @@ describe('Snap Validate Tests', () => {
       expect(result.errors).toContain('Invalid phone number format');
     });
 
-    test('should use simple format for unknown format', () => {
+    test('should report an unknown format', () => {
       const result = validators.phone('1234567890', 'unknown').validate();
-      expect(result.isValid).toBe(true);
+      expect(result.isValid).toBe(false);
     });
   });
 

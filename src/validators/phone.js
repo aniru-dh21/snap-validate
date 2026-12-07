@@ -1,12 +1,19 @@
 const { BaseValidator } = require('../core/BaseValidator');
 const { safeRegexTestSync } = require('../utils/safeRegex');
 
+const phoneRegex = {
+  us: /^[+]?[1]?[0-9]{10}$/,
+  international: /^[+][1-9][0-9]{7,14}$/,
+  simple: /^[0-9]{10,15}$/
+};
+
 const phone = (value, format = 'us') => {
-  const phoneRegex = {
-    us: /^[+]?[1]?[0-9]{10}$/,
-    international: /^[+][1-9][0-9]{7,14}$/,
-    simple: /^[0-9]{10,15}$/
-  };
+  // Accept 'US' as well as 'us'. An unknown format is reported as an error
+  // instead of quietly falling back to the 'simple' format.
+  const key = String(format).toLowerCase();
+  const regex = Object.prototype.hasOwnProperty.call(phoneRegex, key)
+    ? phoneRegex[key]
+    : null;
 
   return new BaseValidator(value)
     .required('Phone number is required')
@@ -17,8 +24,11 @@ const phone = (value, format = 'us') => {
         return true;
       }
 
+      if (!regex) {
+        return `Unsupported phone format: ${format}`;
+      }
+
       const cleaned = String(val).replace(/[^+0-9]/g, '');
-      const regex = phoneRegex[format] || phoneRegex.simple;
 
       if (!safeRegexTestSync(regex, cleaned)) {
         return 'Invalid phone number format';

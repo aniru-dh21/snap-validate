@@ -219,22 +219,38 @@ describe('Phase 1: New Methods', () => {
     expect(result.isValid).toBe(true);
   });
 
-  test.each(['12abc', '1e', '12 apples', true, [12]])(
-    'between() - rejects non-numeric value %j',
-    (value) => {
-      const result = new BaseValidator(value).between(1, 99).validate();
-      expect(result.isValid).toBe(false);
-      expect(result.errors).toEqual(['Must be between 1 and 99']);
-    }
-  );
+  test.each([
+    '12abc',
+    '1e',
+    '12 apples',
+    true,
+    [12],
+    '0x0A',
+    '0b101',
+    '0o17',
+    'Infinity',
+    '1 2',
+    '.',
+    '-'
+  ])('between() - rejects non-numeric value %j', (value) => {
+    const result = new BaseValidator(value).between(1, 99).validate();
+    expect(result.isValid).toBe(false);
+    expect(result.errors).toEqual(['Must be between 1 and 99']);
+  });
 
-  test.each(['12', ' 12 ', '12.5', 12, '0x0A'])(
+  test.each(['12', ' 12 ', '12.5', 12, '+12', '.5e1', '1.2e1', '12.'])(
     'between() - accepts numeric value %j',
     (value) => {
       const result = new BaseValidator(value).between(1, 99).validate();
       expect(result.isValid).toBe(true);
     }
   );
+
+  test('between() - accepts negative decimal strings', () => {
+    expect(new BaseValidator('-3.5').between(-5, 0).validate().isValid).toBe(
+      true
+    );
+  });
 
   test.each(['', ' ', '   ', null, false, []])(
     'between() - rejects %j even when the range includes 0',
