@@ -2,7 +2,7 @@ const { BaseValidator } = require('../core/BaseValidator');
 const { safeRegexTestSync } = require('../utils/safeRegex');
 
 const phoneRegex = {
-  us: /^[+]?[1]?[0-9]{10}$/,
+  us: /^(\+1|1)?[0-9]{10}$/,
   international: /^[+][1-9][0-9]{7,14}$/,
   simple: /^[0-9]{10,15}$/
 };

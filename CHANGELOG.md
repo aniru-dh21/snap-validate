@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **US phone numbers starting with `+` must include the country code** - `phone('+5551234567', 'us')` passed because the `+` and the `1` were optional independently. A leading `+` now requires the `1`, so `+5551234567` fails while `5551234567`, `15551234567`, `+15551234567`, `+1 555 123 4567` and `+1-555-123-4567` still pass. ([#68](https://github.com/aniru-dh21/snap-validate/issues/68))
+
 ## [0.5.2] - 2026-12-06
 
 ### Added

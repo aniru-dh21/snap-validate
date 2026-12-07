@@ -262,6 +262,30 @@ describe('Snap Validate Tests', () => {
       expect(result.errors).toEqual(['Unsupported phone format: unknown']);
     });
 
+    test('should reject a US number with + but no country code', () => {
+      const result = validators.phone('+5551234567', 'us').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid phone number format');
+    });
+
+    test('should accept US numbers with an optional +1 prefix', () => {
+      expect(validators.phone('5551234567', 'us').validate().isValid).toBe(
+        true
+      );
+      expect(validators.phone('15551234567', 'us').validate().isValid).toBe(
+        true
+      );
+      expect(validators.phone('+15551234567', 'us').validate().isValid).toBe(
+        true
+      );
+      expect(validators.phone('+1 555 123 4567', 'us').validate().isValid).toBe(
+        true
+      );
+      expect(
+        validators.phone('+1-555-123-4567', 'us').validate().isValid
+      ).toBe(true);
+    });
+
     test('should accept format names in any case', () => {
       expect(
         validators.phone('+14155552671', 'INTERNATIONAL').validate().isValid
