@@ -722,6 +722,28 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(false);
       expect(result.errors).toEqual(['Zip code is required']);
     });
+    test('should validate Dutch postcode', () => {
+      const result = validators.zipCode('1012 AB', 'nl').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate Dutch postcode without a space', () => {
+      const result = validators.zipCode('1012AB', 'nl').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should reject Dutch postcode with 3 digits', () => {
+      const result = validators.zipCode('101 AB', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Dutch postcode with 3 letters', () => {
+      const result = validators.zipCode('1012 ABC', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
     test('should validate Indian PIN code', () => {
       const result = validators.zipCode('110001', 'in').validate();
       expect(result.isValid).toBe(true);

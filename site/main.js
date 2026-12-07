@@ -39,7 +39,8 @@ const postcodeSamples = {
   de: ['10115', '1011'],
   in: ['110001', '012345'],
   au: ['0800', '08000'],
-  fr: ['75008', '7500']
+  fr: ['75008', '7500'],
+  nl: ['1012 AB', '101 AB']
 };
 
 const passwordDefaults = {
@@ -99,7 +100,8 @@ const PRESETS = {
           ['de', 'Germany'],
           ['in', 'India'],
           ['au', 'Australia'],
-          ['fr', 'France']
+          ['fr', 'France'],
+          ['nl', 'Netherlands']
         ]
       }
     ],
