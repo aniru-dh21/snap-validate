@@ -12,6 +12,10 @@ const {
 } = require('../utils/safeRegex');
 const { validate, validateAsync } = require('../schema/validate');
 
+// A decimal number with optional sign, fraction and exponent, and optional
+// surrounding whitespace. Used by between() to read numeric strings.
+const DECIMAL_NUMBER = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/;
+
 class BaseValidator {
   constructor(value) {
     this.value = value;
@@ -146,12 +150,13 @@ class BaseValidator {
         return new ValidationResult(true);
       }
 
-      // Number() reads '', null and [] as 0, so only convert non-blank strings
+      // Strings must be plain decimal numbers ('12', ' -3.5 ', '1e3').
+      // Number() alone would also accept '', '0x10', '0b1' and 'Infinity'.
       const v = this.value;
       const numValue =
         typeof v === 'number'
           ? v
-          : typeof v === 'string' && v.trim() !== ''
+          : typeof v === 'string' && DECIMAL_NUMBER.test(v)
             ? Number(v)
             : NaN;
 
