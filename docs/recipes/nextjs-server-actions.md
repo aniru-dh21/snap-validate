@@ -81,7 +81,7 @@ The same applies to checkboxes (the value is `"on"` unless you give the input a 
 For an empty submission the action returns the required-field errors rather than throwing:
 
 ```json
-{ "errors": { "email": ["Email is required"], "age": ["This field is required"] } }
+{ "errors": { "email": ["Email is required"], "age": ["Number is required"] } }
 ```
 
 An invalid email with an underage value returns both messages:

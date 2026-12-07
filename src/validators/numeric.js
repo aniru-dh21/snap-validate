@@ -2,7 +2,7 @@ const { BaseValidator } = require('../core/BaseValidator');
 
 const numeric = (value) => {
   return new BaseValidator(value)
-    .required('This field is required')
+    .required('Number is required')
     .pattern(/^\d+$/, 'Only numbers are allowed');
 };
 

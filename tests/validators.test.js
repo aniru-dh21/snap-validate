@@ -574,7 +574,7 @@ describe('Snap Validate Tests', () => {
     test('should reject empty string', () => {
       const result = validators.alphanumeric('').validate();
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('This field is required');
+      expect(result.errors).toContain('Value is required');
     });
   });
 
@@ -599,7 +599,7 @@ describe('Snap Validate Tests', () => {
     test('should reject empty string', () => {
       const result = validators.numeric('').validate();
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('This field is required');
+      expect(result.errors).toContain('Number is required');
     });
   });
 
