@@ -208,6 +208,12 @@ describe('Snap Validate Tests', () => {
       expect(result.errors).toContain('Invalid email format');
     });
 
+    test('should report a single error when the pattern and the dot check both fail', () => {
+      expect(validators.email('a..b@example').validate().errors).toEqual([
+        'Invalid email format'
+      ]);
+    });
+
     test('should reject a leading dot', () => {
       const result = validators.email('.a@example.com').validate();
       expect(result.isValid).toBe(false);
@@ -227,8 +233,12 @@ describe('Snap Validate Tests', () => {
     });
 
     test('should still accept dotted and tagged addresses', () => {
-      expect(validators.email('first.last@example.com').validate().isValid).toBe(true);
-      expect(validators.email('a+tag@sub.example.co.uk').validate().isValid).toBe(true);
+      expect(
+        validators.email('first.last@example.com').validate().isValid
+      ).toBe(true);
+      expect(
+        validators.email('a+tag@sub.example.co.uk').validate().isValid
+      ).toBe(true);
       expect(validators.email('A@B.CO').validate().isValid).toBe(true);
     });
   });

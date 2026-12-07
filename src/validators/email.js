@@ -9,6 +9,7 @@ const email = (value) => {
     .custom(
       (v) =>
         typeof v !== 'string' ||
+        !emailRegex.test(v) || // pattern() already reported this one
         (!v.includes('..') &&
           !v.startsWith('.') &&
           !v.includes('.@') &&
