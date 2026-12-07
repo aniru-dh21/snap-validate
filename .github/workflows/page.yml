@@ -12,7 +12,7 @@ on:
       - 'src/**'
       - 'esm/**'
       - 'package.json'
-      - '.github/workflows/pages.yml'
+      - '.github/workflows/page.yml'
   workflow_dispatch:
 
 permissions:
