@@ -42,7 +42,7 @@ Step-by-step recipes, each tested against the framework's current release: [Reac
 
 ### Why snap-validate?
 
-- **Presets for the fields forms actually have.** Email, phone (US and international), credit card with a Luhn check, US/Canadian/UK/German/Indian/Australian/French postcodes, and configurable password rules. No regexes to write or maintain.
+- **Presets for the fields forms actually have.** Email, phone (US and international), credit card with a Luhn check, US/Canadian/UK/German/Indian/Australian/French/Dutch postcodes, and configurable password rules. No regexes to write or maintain.
 - **Plain JavaScript.** No schema language to learn and no TypeScript compiler needed. Type definitions are included if you use TypeScript.
 - **Small.** Zero dependencies and under 5 KB min+gzip for the whole library, with the budget enforced in CI.
 - **Fits your stack.** CommonJS and ESM, [Standard Schema v1](https://standardschema.dev), and [`safeParse`](#safeparse-parse-style-results) results with errors already grouped by field.
@@ -327,7 +327,11 @@ validators.zipCode('110001', 'in').validate();
 validators.zipCode('0800', 'au').validate();
 
 // French postal code (leading zeros are valid)
-validators.zipCode('75008', 'fr').validate();
+validators.zipCode('01000', 'fr').validate();
+
+// Dutch postal code (space is optional)
+validators.zipCode('1012 AB', 'nl').validate();
+validators.zipCode('1012AB', 'nl').validate();
 ```
 
 Country codes work in any case (`'in'` or `'IN'`). An unsupported code fails with `Unsupported country code: zz` rather than being checked against another country's format. The same applies to `phone()` formats.

@@ -762,6 +762,63 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(false);
       expect(result.errors).toEqual(['Zip code is required']);
     });
+
+    test('should validate Dutch postcode with a space', () => {
+      const result = validators.zipCode('1012 AB', 'nl').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate Dutch postcode without a space', () => {
+      const result = validators.zipCode('1012AB', 'nl').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should validate Dutch postcode with lowercase letters', () => {
+      const result = validators.zipCode('1012 ab', 'nl').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test('should reject Dutch postcode with 3 digits', () => {
+      const result = validators.zipCode('101 AB', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Dutch postcode starting with zero', () => {
+      const result = validators.zipCode('0123 AB', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Dutch postcode with 5 digits', () => {
+      const result = validators.zipCode('10123 AB', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Dutch postcode with 1 letter', () => {
+      const result = validators.zipCode('1012 A', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Dutch postcode with 3 letters', () => {
+      const result = validators.zipCode('1012 ABC', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Dutch postcode with multiple spaces', () => {
+      const result = validators.zipCode('1012  AB', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
+    test('should reject Dutch postcode with a letter in the digit part', () => {
+      const result = validators.zipCode('10A2 AB', 'nl').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
     test('should validate Indian PIN code', () => {
       const result = validators.zipCode('110001', 'in').validate();
       expect(result.isValid).toBe(true);
