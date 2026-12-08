@@ -37,13 +37,24 @@ class BaseValidator {
 
   // Helper to format error messages with field context
   _formatError(message) {
-    if (
-      this.fieldName &&
-      !message.toLowerCase().includes(this.fieldName.toLowerCase())
-    ) {
-      return `${this.fieldName}: ${message}`;
+    if (!this.fieldName) {
+      return message;
     }
-    return message;
+
+    // Field names are user input, so escape regex metacharacters first.
+    // Whole-word match: a non-word character (or the start) before the name,
+    // and no word character after it. \w is ASCII-only, so accented letters
+    // count as boundaries. \b would miss names with symbols at the edge.
+    const escapedName = this.fieldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const mentionsField = new RegExp(
+      `(?:^|\\W)${escapedName}(?!\\w)`,
+      'i'
+    ).test(message);
+
+    if (mentionsField) {
+      return message;
+    }
+    return `${this.fieldName}: ${message}`;
   }
 
   // Returns true when the field is optional and effectively empty, so a rule

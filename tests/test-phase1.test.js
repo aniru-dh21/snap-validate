@@ -289,6 +289,67 @@ describe('Phase 1: Error Context', () => {
     expect(errors.email[0]).toContain('email');
     expect(errors.age[0]).toContain('age');
   });
+
+  test('validate() - prefixes the field name when the message only contains it inside a longer word', () => {
+    const schema = {
+      age: (v) =>
+        new BaseValidator(v).custom(() => false, 'Must be shown on the page'),
+      name: (v) =>
+        new BaseValidator(v).custom(() => false, 'Pick a different username')
+    };
+
+    const errors = validate(schema, { age: 1, name: 'taken' }).getErrors();
+
+    expect(errors.age).toEqual(['age: Must be shown on the page']);
+    expect(errors.name).toEqual(['name: Pick a different username']);
+  });
+
+  test('validate() - keeps messages that already contain the field name as a whole word', () => {
+    const schema = {
+      email: (v) => validators.email(v),
+      age: (v) =>
+        new BaseValidator(v).custom(() => false, 'Age must be at least 18')
+    };
+
+    const errors = validate(schema, { email: 'x', age: 1 }).getErrors();
+
+    expect(errors.email).toEqual(['Invalid email format']);
+    expect(errors.age).toEqual(['Age must be at least 18']);
+  });
+
+  test('validate() - matches a field name that starts with a symbol as a whole word', () => {
+    const schema = {
+      $price: (v) =>
+        new BaseValidator(v).custom(() => false, '$price must be positive')
+    };
+
+    const errors = validate(schema, { $price: -1 }).getErrors();
+
+    expect(errors.$price).toEqual(['$price must be positive']);
+  });
+
+  test('validate() - treats dots in a field name literally', () => {
+    const dottedMessage = validate(
+      { 'a.b': (v) => new BaseValidator(v).custom(() => false, 'a.b is bad') },
+      { 'a.b': 1 }
+    ).getErrors();
+    const wordMessage = validate(
+      { 'a.b': (v) => new BaseValidator(v).custom(() => false, 'axb is bad') },
+      { 'a.b': 1 }
+    ).getErrors();
+
+    expect(dottedMessage['a.b']).toEqual(['a.b is bad']);
+    expect(wordMessage['a.b']).toEqual(['a.b: axb is bad']);
+  });
+
+  test('validate() - prefixes a built-in message when the field name only appears inside a longer word', () => {
+    const errors = validate(
+      { number: (v) => validators.numeric(v) },
+      { number: 'abc' }
+    ).getErrors();
+
+    expect(errors.number).toEqual(['number: Only numbers are allowed']);
+  });
 });
 
 describe('Phase 1: Complex Integration Tests', () => {

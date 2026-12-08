@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **`numeric()` and `alphanumeric()` required messages** - an empty value now reports "Number is required" and "Value is required" instead of the generic "This field is required", matching the other presets. Only matters if your code compares this exact text. ([#72](https://github.com/aniru-dh21/snap-validate/issues/72))
+- **Field name prefix on built-in messages** - a message now gets the `field: ` prefix when the field name appears only inside a longer word. Before, `age` skipped the prefix for "Must be shown on the page" because "page" contains "age". A field named `number` used to report "Only numbers are allowed" and now reports "number: Only numbers are allowed". A message that contains the field name as a whole word is unchanged. Only matters if your code compares this exact text. ([#60](https://github.com/aniru-dh21/snap-validate/issues/60))
 
 ### Fixed
 
