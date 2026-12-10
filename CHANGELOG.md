@@ -7,15 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **`between()` could take seconds to reject long strings (ReDoS)** - the decimal-number check added in 0.5.2 could match a run of digits in many ways, so the time to reject a long non-number grew with the square of its length: about 0.2 seconds at 10,000 characters and 13 seconds at 100,000, blocking the event loop meanwhile. Only 0.5.2 is affected. The pattern is now unambiguous (linear time), and strings longer than 10,000 characters are rejected before any pattern runs, as with the other validators. If you use `between()` on user input, upgrade.
+
+### Added
+
+- **`uuid` preset** - `validators.uuid(value)` accepts RFC 9562 UUIDs, versions 1 to 8, in either case. An empty value reports "UUID is required", and anything else that isn't a UUID reports "Invalid UUID format". ([#71](https://github.com/aniru-dh21/snap-validate/issues/71))
+- **French and Dutch postcodes** - `zipCode(value, 'fr')` accepts 5-digit French postcodes, and `zipCode(value, 'nl')` accepts Dutch postcodes such as `1012 AB`. ([#85](https://github.com/aniru-dh21/snap-validate/pull/85), [#88](https://github.com/aniru-dh21/snap-validate/pull/88))
+- **ReDoS stress tests** - every validator is run against long, deliberately awkward inputs, both just under and far over the 10,000-character limit, and must finish within 100 ms. Suggested by a reader on r/javascript.
+- **Test coverage** - `BaseValidator` is now at 97% line coverage. ([#48](https://github.com/aniru-dh21/snap-validate/pull/48))
+
 ### Changed
 
 - **`numeric()` and `alphanumeric()` required messages** - an empty value now reports "Number is required" and "Value is required" instead of the generic "This field is required", matching the other presets. Only matters if your code compares this exact text. ([#72](https://github.com/aniru-dh21/snap-validate/issues/72))
 - **Field name prefix on built-in messages** - a message now gets the `field: ` prefix when the field name appears only inside a longer word. Before, `age` skipped the prefix for "Must be shown on the page" because "page" contains "age". A field named `number` used to report "Only numbers are allowed" and now reports "number: Only numbers are allowed". A message that contains the field name as a whole word is unchanged. Only matters if your code compares this exact text. ([#60](https://github.com/aniru-dh21/snap-validate/issues/60))
+- **Internal: one input-length constant** - `BaseValidator.patternAsync()` now uses `MAX_INPUT_LENGTH` from `src/utils/safeRegex.js` instead of a second hard-coded `10000`. No change in behaviour. ([#56](https://github.com/aniru-dh21/snap-validate/pull/56))
 
 ### Fixed
 
+- **Email addresses with misplaced dots are rejected** - `a..b@example.com`, `.a@example.com`, `a.@example.com` and `a@.example.com` used to pass. ([#78](https://github.com/aniru-dh21/snap-validate/pull/78))
 - **US phone numbers starting with `+` must include the country code** - `phone('+5551234567', 'us')` passed because the `+` and the `1` were optional independently. A leading `+` now requires the `1`, so `+5551234567` fails while `5551234567`, `15551234567`, `+15551234567`, `+1 555 123 4567` and `+1-555-123-4567` still pass. ([#68](https://github.com/aniru-dh21/snap-validate/issues/68))
-- **`uuid` preset** - `validators.uuid(value)` accepts RFC 9562 UUIDs, versions 1 to 8, in either case. An empty value reports "UUID is required", and anything else that isn't a UUID reports "Invalid UUID format". ([#71](https://github.com/aniru-dh21/snap-validate/issues/71))
 
 ## [0.5.2] - 2026-12-06
 
