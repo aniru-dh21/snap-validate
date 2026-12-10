@@ -1,5 +1,6 @@
 // snap-validate website. Bundled with the library by site/build.mjs.
 import { validators, safeParse } from '../esm/index.mjs';
+import { parseShareHash, buildShareHash, MAX_SHARED_VALUE } from './share.js';
 
 /* global __SNAP_VERSION__ */
 const VERSION = typeof __SNAP_VERSION__ === 'string' ? __SNAP_VERSION__ : '';
@@ -81,6 +82,8 @@ const PRESETS = {
   card: {
     label: 'Card number',
     idle: 'Type a card number, or try an example. Use test numbers, not a real card.',
+    // Card numbers stay out of shared links and browser history.
+    shareValue: false,
     samples: () => ['4111 1111 1111 1111', '4111 1111 1111 1112'],
     build: (value) => validators.creditCard(value),
     call: () => ['creditCard', []]
@@ -112,6 +115,8 @@ const PRESETS = {
   password: {
     label: 'Password',
     idle: 'Type a password, or try an example. Nothing leaves your browser.',
+    // Shared links carry the options only, so passwords stay out of URLs.
+    shareValue: false,
     options: [
       {
         type: 'number',
@@ -186,11 +191,16 @@ const pg = {
   verdict: $('#pg-verdict'),
   code: $('#pg-code'),
   mark: $('#pg-mark'),
-  markPath: $('#pg-mark-path')
+  markPath: $('#pg-mark-path'),
+  link: $('#pg-link'),
+  linkNote: $('#pg-link-note')
 };
 
 let preset = 'phone';
 let lastState = 'idle';
+// Leave the address bar alone until the user changes something.
+let writeHash = false;
+let hashTimer;
 
 const MARK_PATHS = {
   pass: 'M9 21.5 16.5 29 31.5 11',
@@ -271,10 +281,23 @@ function renderCode(name, args, result) {
   );
 }
 
+function updateShareLink(options, raw) {
+  const hash = buildShareHash(preset, options, raw, PRESETS);
+  pg.link.textContent = location.href.split('#')[0] + hash;
+  pg.linkNote.hidden =
+    PRESETS[preset].shareValue === false || raw.length <= MAX_SHARED_VALUE;
+  if (!writeHash) return;
+  // Browsers limit history calls (Safari: 100 per 10 seconds), so write the
+  // hash once typing pauses instead of on every keystroke.
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => history.replaceState(null, '', hash), 300);
+}
+
 function run() {
   const config = PRESETS[preset];
   const options = optionState[preset] || {};
   const raw = pg.input.value;
+  updateShareLink(options, raw);
 
   const validator = config.build(raw, options);
   const result = validator.validate();
@@ -487,6 +510,7 @@ $('#fill-example').addEventListener('click', () => {
 /* ------------------------------------------------------------------ */
 
 document.querySelectorAll('[data-copy]').forEach((button) => {
+  const label = button.textContent;
   button.addEventListener('click', async () => {
     const text = document.getElementById(button.dataset.copy).textContent;
     try {
@@ -500,7 +524,7 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
       selection.removeAllRanges();
       selection.addRange(range);
     }
-    setTimeout(() => (button.textContent = 'Copy'), 2000);
+    setTimeout(() => (button.textContent = label), 2000);
   });
 });
 
@@ -510,7 +534,17 @@ if (VERSION) $('#version').textContent = `v${VERSION}`;
 /* Start                                                               */
 /* ------------------------------------------------------------------ */
 
+const shared = parseShareHash(location.hash, PRESETS);
+if (shared) {
+  preset = shared.preset;
+  if (optionState[preset]) Object.assign(optionState[preset], shared.options);
+  document.querySelectorAll('input[name="preset"]').forEach((radio) => {
+    radio.checked = radio.value === preset;
+  });
+}
 selectPreset(preset);
-pg.input.value = PRESETS[preset].samples(optionState[preset])[0];
+pg.input.value =
+  shared?.value ?? PRESETS[preset].samples(optionState[preset] || {})[0];
 run();
+writeHash = true;
 checkForm();

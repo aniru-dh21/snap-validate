@@ -262,6 +262,16 @@ nav a:hover {
     max-width: 26rem;
 }
 
+.install .copy {
+    white-space: nowrap;
+}
+
+.link-note {
+    margin: 0.5rem 0 0;
+    font-size: var(--t-sm);
+    color: var(--ink-soft);
+}
+
 .install code {
     font-size: var(--t-base);
     white-space: nowrap;
