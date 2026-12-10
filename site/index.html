@@ -77,6 +77,7 @@
                     <label><input type="radio" name="preset" value="url"><span>URL</span></label>
                     <label><input type="radio" name="preset" value="alphanumeric"><span>Alphanumeric</span></label>
                     <label><input type="radio" name="preset" value="numeric"><span>Numeric</span></label>
+                    <label><input type="radio" name="preset" value="uuid"><span>UUID</span></label>
                 </fieldset>
 
                 <div class="options" id="pg-options"></div>
@@ -96,6 +97,13 @@
                     <button type="button" class="sample" data-sample="valid">Try a valid one</button>
                     <button type="button" class="sample" data-sample="invalid">Try an invalid one</button>
                 </div>
+
+                <div class="install">
+                    <span class="sr-only">Link to this check:</span>
+                    <code id="pg-link" tabindex="0"></code>
+                    <button type="button" class="copy" data-copy="pg-link">Copy link</button>
+                </div>
+                <p class="link-note" id="pg-link-note" hidden>The link holds the first 1,000 characters.</p>
 
                 <div class="verdict" id="pg-verdict" aria-live="polite"></div>
 
