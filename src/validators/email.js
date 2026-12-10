@@ -1,4 +1,5 @@
 const { BaseValidator } = require('../core/BaseValidator');
+const { MAX_INPUT_LENGTH } = require('../utils/safeRegex');
 
 const email = (value) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -9,7 +10,10 @@ const email = (value) => {
     .custom(
       (v) =>
         typeof v !== 'string' ||
-        !emailRegex.test(v) || // pattern() already reported this one
+        // pattern() has already reported too-long or badly formed values.
+        // Check the length first so the regex never runs on huge input.
+        v.length > MAX_INPUT_LENGTH ||
+        !emailRegex.test(v) ||
         (!v.includes('..') &&
           !v.startsWith('.') &&
           !v.includes('.@') &&

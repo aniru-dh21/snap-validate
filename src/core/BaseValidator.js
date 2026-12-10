@@ -15,7 +15,10 @@ const { validate, validateAsync } = require('../schema/validate');
 
 // A decimal number with optional sign, fraction and exponent, and optional
 // surrounding whitespace. Used by between() to read numeric strings.
-const DECIMAL_NUMBER = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/;
+// Each part can match a given run of characters in only one way, so a long
+// non-number fails in linear time. (An earlier `\d+\.?\d*` could split a
+// run of digits many ways, which made long inputs take seconds to reject.)
+const DECIMAL_NUMBER = /^\s*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\s*$/;
 
 class BaseValidator {
   constructor(value) {
@@ -168,7 +171,9 @@ class BaseValidator {
       const numValue =
         typeof v === 'number'
           ? v
-          : typeof v === 'string' && DECIMAL_NUMBER.test(v)
+          : typeof v === 'string' &&
+              v.length <= MAX_INPUT_LENGTH &&
+              DECIMAL_NUMBER.test(v)
             ? Number(v)
             : NaN;
 
