@@ -93,7 +93,8 @@ async function checkUsername(value) {
   const id = ++latest;
   const result = await safeParseAsync(schema, { username: value });
   if (id !== latest) return; // a newer check has started; ignore this one
-  showResult(result);
+  if (result.success) clearErrors('username');
+  else setError('username', { message: result.error.fieldErrors.username?.[0] });
 }
 ```
 
