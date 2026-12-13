@@ -2,7 +2,12 @@ const { BaseValidator } = require('../core/BaseValidator');
 const { MAX_INPUT_LENGTH } = require('../utils/safeRegex');
 
 const email = (value) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // One @ with something on each side. Neither side can contain an @, so
+  // there's only one way to match and a long non-address fails in linear
+  // time. (The earlier `[^\s@]+\.[^\s@]+` could split a dotted domain many
+  // ways, which got slow near the length limit.) The dot rules are checked
+  // below with plain string tests.
+  const emailRegex = /^[^\s@]+@[^\s@]+$/;
   return new BaseValidator(value)
     .transform((v) => (typeof v === 'string' ? v.trim().toLowerCase() : v))
     .required('Email is required')
@@ -16,8 +21,11 @@ const email = (value) => {
         !emailRegex.test(v) ||
         (!v.includes('..') &&
           !v.startsWith('.') &&
+          !v.endsWith('.') &&
           !v.includes('.@') &&
-          !v.includes('@.')),
+          !v.includes('@.') &&
+          // the domain needs at least one dot: 'a@b' isn't deliverable
+          v.slice(v.indexOf('@') + 1).includes('.')),
       'Invalid email format'
     );
 };

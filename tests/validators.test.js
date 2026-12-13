@@ -232,6 +232,19 @@ describe('Snap Validate Tests', () => {
       expect(result.errors).toContain('Invalid email format');
     });
 
+    test('should reject a trailing dot after the domain', () => {
+      expect(validators.email('a@example.com.').validate().errors).toEqual([
+        'Invalid email format'
+      ]);
+    });
+
+    test('should reject a long dotted domain quickly', () => {
+      const value = 'a'.repeat(4995) + '@' + 'a.'.repeat(2497) + '@';
+      const start = Date.now();
+      expect(validators.email(value).validate().isValid).toBe(false);
+      expect(Date.now() - start).toBeLessThan(50);
+    });
+
     test('should still accept dotted and tagged addresses', () => {
       expect(
         validators.email('first.last@example.com').validate().isValid
