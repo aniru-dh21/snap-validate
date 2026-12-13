@@ -64,13 +64,29 @@ const countryPhones = {
 // forgiven. Only exactly there: "+44 020 ..." is still refused.
 const withoutBracketedTrunk = (rest) => rest.replace(/^\s*\(\s*0\s*\)\s*/, '');
 
+// The country code is also written in brackets - "(+44) 20 7946 0958" - and
+// that is the same number as "+44 20 7946 0958". Take the brackets off the
+// code before anything else reads the number.
+const withoutBracketedCode = (text) =>
+  text.replace(/^\(\s*\+\s*([0-9]+)\s*\)/, '+$1');
+
+// A plus introduces the country code at the front of the number and belongs
+// nowhere else. The digit-only patterns would drop a "+" further in and turn
+// "020+7946 0958" into a valid London number, so it is refused here instead.
+const hasStrayPlus = (text) => text.indexOf('+', 1) !== -1;
+
 const digitsOnly = (text) => text.replace(/[^0-9]/g, '');
 
 // A number is dialled at home (national format) or with its country code,
 // written as +91 or as 0091. Everything else - spaces, dashes, dots,
 // brackets - is dropped before the patterns run.
 const matchesCountry = (text, rule) => {
-  const trimmed = text.trim();
+  const trimmed = withoutBracketedCode(text.trim());
+
+  if (hasStrayPlus(trimmed)) {
+    return false;
+  }
+
   const international = trimmed.startsWith('+')
     ? trimmed.slice(1)
     : trimmed.startsWith('00')

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Phone numbers checked against their country's own shape** - `validators.phone(value, 'in')`, and `'uk'`, `'de'`, `'fr'`, `'au'` and `'ca'`, accept a number written the way that country writes it, at home or with the country code: `98765 43210` and `+91 98765 43210`, `020 7946 0958` and `+44 (0)20 7946 0958`, `0151 23456789` and `+49 151 23456789`. Only mobile and geographic landline ranges pass, so a country's toll-free, premium-rate and service ranges are refused, such as UK `070` personal numbers, German `0700`, `0800` and `0900`, Indian `1800` and French `08` and `09`. A letter is refused rather than dropped, a trunk `0` straight after the country code is forgiven only in brackets, a `+` anywhere but the front of the number is refused, and the country code itself may be bracketed as in `(+44) 20 7946 0958`. `us`, `international` and `simple` are unchanged. ([#91](https://github.com/aniru-dh21/snap-validate/issues/91))
+
 ## [0.5.3] - 2026-12-13
 
 ### Security

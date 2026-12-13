@@ -47,6 +47,10 @@ validators.zipCode('1012 AB', 'nl');
 validators.zipCode('1012 AB', 'NL');
 validators.zipCode('110001', 'IN');
 validators.phone('5551234567', 'US');
+validators.phone('98765 43210', 'in');
+validators.phone('020 7946 0958', 'UK');
+validators.phone('0151 23456789', 'de');
+validators.phone('(+44) 20 7946 0958', 'uk');
 // @ts-expect-error - unsupported phone format
 validators.phone('1234567890', 'mars');
 // @ts-expect-error - unsupported country

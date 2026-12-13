@@ -30,6 +30,12 @@ const quote = (value) => `'${value}'`;
 
 const phoneSamples = {
   us: ['(555) 123-4567', '555-0100'],
+  uk: ['020 7946 0958', '0701 234 5678'],
+  in: ['98765 43210', '58765 43210'],
+  de: ['0151 23456789', '0180 123456'],
+  fr: ['01 23 45 67 89', '08 99 12 34 56'],
+  au: ['0412 345 678', '0500 123 456'],
+  ca: ['1 555 123 4567', '2 555 123 4567'],
   international: ['+44 20 7946 0958', '020 7946 0958'],
   simple: ['0412 345 678', '12345']
 };
@@ -70,6 +76,12 @@ const PRESETS = {
         label: 'Format',
         choices: [
           ['us', 'US'],
+          ['uk', 'United Kingdom'],
+          ['in', 'India'],
+          ['de', 'Germany'],
+          ['fr', 'France'],
+          ['au', 'Australia'],
+          ['ca', 'Canada'],
           ['international', 'International'],
           ['simple', 'Digits only']
         ]

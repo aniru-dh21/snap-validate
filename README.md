@@ -273,7 +273,10 @@ Only mobile and geographic landline numbers pass; toll-free, premium-rate and
 short-code ranges are refused. A country format also refuses a letter, so
 `020 7946 O958` with a letter O fails instead of turning into a number. The
 one place a trunk 0 is forgiven is `+44 (0)20 7946 0958`, the way it is
-printed in a signature.
+printed in a signature, and the country code itself may be bracketed too, as
+in `(+44) 20 7946 0958`. A `+` anywhere but the front of the number is refused
+rather than dropped, so `020+7946 0958` fails instead of passing as `020 7946
+0958`.
 
 `us`, `international` and `simple` keep working exactly as before. Supported
 countries are `us`, `ca`, `uk`, `de`, `in`, `au` and `fr`.

@@ -397,6 +397,21 @@ describe('Snap Validate Tests', () => {
         invalid('+91 098765 43210', 'in');
       });
 
+      test('should refuse a "+" anywhere but at the front of the number', () => {
+        invalid('020+7946 0958', 'uk');
+        invalid('0+20 7946 0958', 'uk');
+        invalid('+44 20+7946 0958', 'uk');
+        invalid('98765+43210', 'in');
+        invalid('0151+23456789', 'de');
+      });
+
+      test('should accept the country code itself in brackets', () => {
+        valid('(+44) 20 7946 0958', 'uk');
+        valid('(+44) (0)20 7946 0958', 'uk');
+        valid('(+91) 98765 43210', 'in');
+        valid('(+49) 151 23456789', 'de');
+      });
+
       test('should accept German mobile numbers of ten and eleven digits', () => {
         valid('0151 23456789', 'de');
         valid('0171 1234567', 'de');
@@ -480,6 +495,131 @@ describe('Snap Validate Tests', () => {
         valid('+447911123456', 'international');
         valid('1234567890', 'simple');
       });
+
+      // Five numbers that pass and five that fail for every country, so a rule
+      // change cannot stay green by only being right about one shape.
+      test.each([
+        [
+          'ca',
+          {
+            valid: [
+              '555 123 4567',
+              '1 555 123 4567',
+              '+1 555 123 4567',
+              '00 1 555 123 4567',
+              '(555) 123-4567'
+            ],
+            invalid: [
+              '+1 555 123 456',
+              '2 555 123 4567',
+              '011 1 555 123 4567',
+              '555 123 456O',
+              '+44 20 7946 0958'
+            ]
+          }
+        ],
+        [
+          'uk',
+          {
+            valid: [
+              '020 7946 0958',
+              '+44 20 7946 0958',
+              '0300 123 4567',
+              '07123 456789',
+              '07624 123456'
+            ],
+            invalid: [
+              '0701 234 5678',
+              '07612 345678',
+              '0800 123 4567',
+              '0901 234 5678',
+              '+44 020 7946 0958'
+            ]
+          }
+        ],
+        [
+          'de',
+          {
+            valid: [
+              '0151 23456789',
+              '0171 1234567',
+              '030 12345678',
+              '030 123456',
+              '+49 151 23456789'
+            ],
+            invalid: [
+              '0180 123456',
+              '0137 1234567',
+              '0151 1234',
+              '030 1234567890123',
+              '+49 0151 23456789'
+            ]
+          }
+        ],
+        [
+          'in',
+          {
+            valid: [
+              '98765 43210',
+              '098765 43210',
+              '+91 98765 43210',
+              '0091 98765 43210',
+              '011 2345 6789'
+            ],
+            invalid: [
+              '98765 4321',
+              '98765 432101',
+              '58765 43210',
+              '+91 098765 43210',
+              '1800 123 4567'
+            ]
+          }
+        ],
+        [
+          'fr',
+          {
+            valid: [
+              '01 23 45 67 89',
+              '06 12 34 56 78',
+              '+33 1 23 45 67 89',
+              '07 12 34 56 78',
+              '+33 (0)6 12 34 56 78'
+            ],
+            invalid: [
+              '01 23 45 67',
+              '01 23 45 67 890',
+              '+33 0 1 23 45 67 89',
+              '08 99 12 34 56',
+              '09 12 34 56 78'
+            ]
+          }
+        ],
+        [
+          'au',
+          {
+            valid: [
+              '02 1234 5678',
+              '0412 345 678',
+              '+61 2 1234 5678',
+              '+61 412 345 678',
+              '07 1234 5678'
+            ],
+            invalid: [
+              '0500 123 456',
+              '02 1234 56789',
+              '02 1234 567',
+              '0011 61 2 1234 5678',
+              '+61 0412 345 678'
+            ]
+          }
+        ]
+      ])(
+        'should accept five %s numbers and refuse five others',
+        (country, numbers) => {
+          numbers.valid.forEach((value) => valid(value, country));
+          numbers.invalid.forEach((value) => invalid(value, country));
+        }
+      );
     });
   });
 
