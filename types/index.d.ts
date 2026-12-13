@@ -76,7 +76,16 @@ declare module 'snap-validate' {
   /**
    * Phone number format types
    */
-  export type PhoneFormat = 'us' | 'international' | 'simple';
+  export type PhoneFormat =
+    | 'us'
+    | 'international'
+    | 'simple'
+    | 'ca'
+    | 'uk'
+    | 'de'
+    | 'in'
+    | 'au'
+    | 'fr';
 
   /**
    * Country codes for zip code validation

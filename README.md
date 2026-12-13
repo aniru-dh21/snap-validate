@@ -42,7 +42,7 @@ Step-by-step recipes, each tested against the framework's current release: [Reac
 
 ### Why snap-validate?
 
-- **Presets for the fields forms actually have.** Email, phone (US and international), credit card with a Luhn check, US/Canadian/UK/German/Indian/Australian/French/Dutch postcodes, and configurable password rules. No regexes to write or maintain.
+- **Presets for the fields forms actually have.** Email, phone (US, international and seven countries), credit card with a Luhn check, US/Canadian/UK/German/Indian/Australian/French/Dutch postcodes, and configurable password rules. No regexes to write or maintain.
 - **Plain JavaScript.** No schema language to learn and no TypeScript compiler needed. Type definitions are included if you use TypeScript.
 - **Small.** Zero dependencies and under 5 KB min+gzip for the whole library, with the budget enforced in CI.
 - **Fits your stack.** CommonJS and ESM, [Standard Schema v1](https://standardschema.dev), and [`safeParse`](#safeparse-parse-style-results) results with errors already grouped by field.
@@ -258,7 +258,25 @@ validators.phone('+1234567890', 'international').validate();
 
 // Simple numeric
 validators.phone('1234567890', 'simple').validate();
+
+// A country's own shape, at home or with its country code
+validators.phone('98765 43210', 'in').validate();       // Indian mobile
+validators.phone('+91 98765 43210', 'in').validate();   // the same number
+validators.phone('020 7946 0958', 'uk').validate();     // London landline
+validators.phone('01 23 45 67 89', 'fr').validate();    // French landline
 ```
+
+Country formats check the number's real shape: an Indian mobile starts 6-9, a
+UK number dialled at home starts 0 and drops that 0 after `+44`, and a UK
+mobile is one of Ofcom's mobile ranges rather than 070 or the pagers in 076.
+Only mobile and geographic landline numbers pass; toll-free, premium-rate and
+short-code ranges are refused. A country format also refuses a letter, so
+`020 7946 O958` with a letter O fails instead of turning into a number. The
+one place a trunk 0 is forgiven is `+44 (0)20 7946 0958`, the way it is
+printed in a signature.
+
+`us`, `international` and `simple` keep working exactly as before. Supported
+countries are `us`, `ca`, `uk`, `de`, `in`, `au` and `fr`.
 
 ### Credit Card Validation
 
