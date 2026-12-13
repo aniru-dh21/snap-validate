@@ -85,6 +85,7 @@ A field can have several errors at once, for example a short password: `'Passwor
 
 - **Display `error.message`.** TanStack's own docs show `errors.join(', ')`, which works for string errors. With any Standard Schema, errors are objects, so `join` would print `[object Object]`.
 - **Submitted values are raw.** TanStack Form doesn't apply schema transforms to the submitted value. Use `safeParse` as above when you need the cleaned data.
+- **Guard out-of-order async checks.** If an async rule resolves out of order while the user keeps typing, discard stale responses with the sequence check shown in [Async checks that finish out of order](./react-hook-form.md#async-checks-that-finish-out-of-order).
 
 ## TypeScript
 

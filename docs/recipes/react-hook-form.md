@@ -82,6 +82,23 @@ const form = useForm<Signup>({ resolver: standardSchemaResolver(signupSchema) })
 
 The type parameter needs snap-validate 0.5.1 or later.
 
+## Async checks that finish out of order
+
+When validating a field asynchronously (such as checking username availability), a slow request for an earlier value can finish after a faster request for the user's latest edit. Each `safeParseAsync` call returns the right result for its own input, so your UI handler must discard stale responses to prevent an old error from overwriting a valid newer value.
+
+```js
+let latest = 0;
+
+async function checkUsername(value) {
+  const id = ++latest;
+  const result = await safeParseAsync(schema, { username: value });
+  if (id !== latest) return; // a newer check has started; ignore this one
+  showResult(result);
+}
+```
+
+When cancellable async validation (`AbortSignal` support) lands, cancelling the previous check is the better fix because it also stops the extra network request.
+
 ## Tips
 
 - Password rules are configurable: `(value) => validators.password(value, { minLength: 12, requireSpecialChars: true })`.
