@@ -48,6 +48,18 @@ const cases = [
     () => validators.phone('0'.repeat(N) + '1', 'de')
   ],
   [
+    'phone ca: long digits after the country prefix',
+    () => validators.phone('15' + '5'.repeat(N), 'ca')
+  ],
+  [
+    'phone au: long digits after the trunk prefix',
+    () => validators.phone('02' + '9'.repeat(N), 'au')
+  ],
+  [
+    'phone fr: long digits after the trunk prefix',
+    () => validators.phone('01' + '9'.repeat(N), 'fr')
+  ],
+  [
     'phone international: long digits',
     () => validators.phone('+1' + '2'.repeat(N), 'international')
   ],
