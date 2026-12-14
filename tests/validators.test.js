@@ -254,6 +254,27 @@ describe('Snap Validate Tests', () => {
       ).toBe(true);
       expect(validators.email('A@B.CO').validate().isValid).toBe(true);
     });
+
+    test('should reject domain labels that start or end with a hyphen', () => {
+      for (const value of [
+        'a@-bad-.com',
+        'a@example-.com',
+        'a@-example.com',
+        'a@sub.-example.com',
+        'a@example.-com'
+      ]) {
+        expect(validators.email(value).validate().errors).toEqual([
+          'Invalid email format'
+        ]);
+      }
+    });
+
+    test('should accept hyphens inside a domain label', () => {
+      expect(validators.email('a@my-site.com').validate().isValid).toBe(true);
+      expect(validators.email('a@mail.my-site.co.uk').validate().isValid).toBe(
+        true
+      );
+    });
   });
 
   describe('Phone Validation', () => {
