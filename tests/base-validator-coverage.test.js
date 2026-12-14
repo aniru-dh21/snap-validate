@@ -250,3 +250,22 @@ describe('BaseValidator coverage — issue #44', () => {
     });
   });
 });
+
+describe('required() treats blank values as missing – issue #101', () => {
+  test.each(['', '   ', '\t\n'])(`rejects the blank string %j`, (value) => {
+    const result = new BaseValidator(value).required().validate();
+    expect(result.isValid).toBe(false);
+    expect(result.errors).toContain('This field is required');
+  });
+
+  test(`rejects an empty array`, () => {
+    const result = new BaseValidator([]).required().validate();
+    expect(result.isValid).toBe(false);
+    expect(result.errors).toContain('This field is required');
+  });
+
+  test.each([0, false, ` a `])(`accepts the real value %j`, (value) => {
+    const result = new BaseValidator(value).required().validate();
+    expect(result.isValid).toBe(true);
+  });
+});

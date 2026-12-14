@@ -77,11 +77,14 @@ class BaseValidator {
         return new ValidationResult(true);
       }
 
-      if (
-        this.value === null ||
-        this.value === undefined ||
-        this.value === ''
-      ) {
+      const value = this.value;
+      const isMissing =
+        value === null ||
+        value === undefined ||
+        value === '' ||
+        (typeof value === 'string' && value.trim() === '') ||
+        (Array.isArray(value) && value.length === 0);
+      if (isMissing) {
         return new ValidationResult(false, [this._formatError(message)]);
       }
       return new ValidationResult(true);
