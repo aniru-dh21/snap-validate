@@ -1281,9 +1281,42 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(true);
     });
 
-    test('should validate UK postcode', () => {
-      const result = validators.zipCode('SW1A 1AA', 'uk').validate();
-      expect(result.isValid).toBe(true);
+;    test('should validate UK postcodes following Royal Mail position rules', () => {
+      const validUk = [
+        'SW1A 1AA',
+        'EC1A 1BB',
+        'M1 1AE',
+        'B33 8TH',
+        'CR2 6XH',
+        'DN55 1PT',
+        'W1A 0AX',
+        'GIR 0AA',
+        'sw1a1aa'
+      ];
+      validUk.forEach((code) => {
+        expect(validators.zipCode(code, 'uk').validate().isValid).toBe(true);
+      });
+    });
+
+    test('should reject UK postcodes with letters Royal Mail never uses in those positions', () => {
+      const invalidUk = [
+        'QQ1 1QQ',
+        'VA1 1AA',
+        'XA1 1AA',
+        'AI1 1AA',
+        'AJ1 1AA',
+        'AZ1 1AA',
+        'W1Q 1AA',
+        'SW1C 1AA',
+        'SW1A 1CI',
+        'SW1A 1KM',
+        'SW1A 1OV'
+      ];
+      invalidUk.forEach((code) => {
+        const result = validators.zipCode(code, 'uk').validate();
+        expect(result.isValid).toBe(false);
+        expect(result.errors).toContain('Invalid zip code format');
+      });
     });
 
     test('should validate German postcode', () => {
