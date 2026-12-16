@@ -4,7 +4,8 @@ const { safeRegexTestSync } = require('../utils/safeRegex');
 const zipRegex = {
   us: /^\d{5}(-\d{4})?$/,
   ca: /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/,
-  uk: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i,
+  // Royal Mail UK postcode position rules (PAF / BS 7666)
+  uk: /^(?:GIR ?0AA|[A-PR-UWYZ](?:\d{1,2}|[A-HK-Y]\d[0-9ABEHMNPRVWXY]?|\d[ABCDEFGHJKPSTUW]) ?\d[ABD-HJLNP-UW-Z]{2})$/i,
   de: /^\d{5}$/,
   in: /^[1-9]\d{5}$/,
   au: /^\d{4}$/,
