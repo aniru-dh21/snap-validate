@@ -1281,6 +1281,21 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(true);
     });
 
+    test('should reject Canadian postal code with disallowed letters (D, F, I, O, Q, U)', () => {
+      expect(validators.zipCode('D1A 0A6', 'ca').validate().isValid).toBe(false);
+      expect(validators.zipCode('K1F 0A6', 'ca').validate().isValid).toBe(false);
+      expect(validators.zipCode('K1A 0I6', 'ca').validate().isValid).toBe(false);
+      expect(validators.zipCode('O1A 0A6', 'ca').validate().isValid).toBe(false);
+      expect(validators.zipCode('K1Q 0A6', 'ca').validate().isValid).toBe(false);
+      expect(validators.zipCode('K1A 0U6', 'ca').validate().isValid).toBe(false);
+    });
+
+    test('should reject W and Z in first position of Canadian postal code but allow in later positions', () => {
+      expect(validators.zipCode('W1A 0A6', 'ca').validate().isValid).toBe(false);
+      expect(validators.zipCode('Z1A 0A6', 'ca').validate().isValid).toBe(false);
+      expect(validators.zipCode('K1W 0Z6', 'ca').validate().isValid).toBe(true);
+    });
+
     test('should validate UK postcode', () => {
       const result = validators.zipCode('SW1A 1AA', 'uk').validate();
       expect(result.isValid).toBe(true);
