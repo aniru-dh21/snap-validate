@@ -24,9 +24,7 @@ const signupSchema = {
 
 const fastify = Fastify();
 
-// Validates request.body against a snap-validate schema. On success,
-// replaces request.body with the cleaned data; on failure, replies 400
-// with field errors.
+// Validate the body and reply 400 with field errors if it fails
 fastify.post('/signup', async (request, reply) => {
   const result = safeParse(signupSchema, request.body ?? {});
   if (!result.success) {
@@ -54,13 +52,16 @@ Posting `{ "email": "ana@", "phone": "0412", "password": "hunter2" }` returns `4
 }
 ```
 
-A request with no body gets a `400` listing the required fields, not a crash.
+A request with no body gets a `400` listing the required fields, not a crash. (If the request sends `Content-Type: application/json` with an empty body, Fastify rejects it first with its own `400`.)
 
 ## Sharing the check with a preValidation hook
 
 When several routes share one schema, move the check into a `preValidation` hook instead of repeating it in every handler:
 
 ```js
+// Validates request.body against a snap-validate schema. On success,
+// replaces request.body with the cleaned data; on failure, replies 400
+// with field errors.
 const validateBody = (schema) => async (request, reply) => {
   const result = safeParse(schema, request.body ?? {});
   if (!result.success) {
