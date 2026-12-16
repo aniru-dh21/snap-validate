@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Canadian postal code validation follows Canada Post letter restrictions** - `zipCode(value, 'ca')` rejects `D`, `F`, `I`, `O`, `Q` and `U` in every letter position, rejects `W` and `Z` in the first letter position while allowing them in later letter positions, accepts lowercase inputs such as `h0h 0h0` and `k1a 0b1`, and preserves the optional space or hyphen separator. Source: [Canada Post addressing guidelines](https://www.canadapost.ca/cpc/en/support/articles/addressing-guidelines/postal-codes.page). ([#120](https://github.com/aniru-dh21/snap-validate/issues/120))
 - **`email` rejects a domain label that starts or ends with a hyphen** - `-bad-.com` and `example-.com` passed, though no mail server can deliver to them (RFC 1035). `my-site.com` still passes. ([#106](https://github.com/aniru-dh21/snap-validate/issues/106))
 - **Email addresses are checked against the standard length limits** - the local part may be at most 64 characters, each domain label at most 63, and the whole address at most 254 (RFC 5321 and RFC 1035). Addresses longer than that are rejected with "Invalid email format" instead of passing. ([#105](https://github.com/aniru-dh21/snap-validate/issues/105))
 - **URL ports** - `validators.url` now rejects nonnumeric ports and ports above 65535 while allowing an empty port and colons in credentials, IPv6 addresses, paths, queries and fragments. ([#115](https://github.com/aniru-dh21/snap-validate/issues/115))
