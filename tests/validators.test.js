@@ -1317,7 +1317,6 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(false);
     });
 
-
     test('should validate German postcode', () => {
       const result = validators.zipCode('10115', 'de').validate();
       expect(result.isValid).toBe(true);
