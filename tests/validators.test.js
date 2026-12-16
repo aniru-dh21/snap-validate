@@ -1281,7 +1281,7 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(true);
     });
 
-;    test('should validate UK postcodes following Royal Mail position rules', () => {
+    test('should validate UK postcodes following Royal Mail position rules', () => {
       const validUk = [
         'SW1A 1AA',
         'EC1A 1BB',
