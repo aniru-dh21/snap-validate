@@ -1632,6 +1632,14 @@ describe('Snap Validate Tests', () => {
       expect(() => {
         validate(schema, 'invalid');
       }).toThrow('Data must be a valid object');
+
+      expect(() => {
+        validate(schema, [1]);
+      }).toThrow('Data must be a valid object');
+
+      expect(() => {
+        validate(schema, []);
+      }).toThrow('Data must be a valid object');
     });
 
     test('should handle validator function errors gracefully', () => {
@@ -2045,6 +2053,12 @@ describe('Snap Validate Tests', () => {
         'Data must be a valid object'
       );
       await expect(validateAsync(schema, 'invalid')).rejects.toThrow(
+        'Data must be a valid object'
+      );
+      await expect(validateAsync(schema, [1])).rejects.toThrow(
+        'Data must be a valid object'
+      );
+      await expect(validateAsync(schema, [])).rejects.toThrow(
         'Data must be a valid object'
       );
     });

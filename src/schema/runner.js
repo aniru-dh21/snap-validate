@@ -8,7 +8,7 @@ function assertSchemaAndData(schema, data) {
     throw new Error('Schema must be a valid object');
   }
 
-  if (!data || typeof data !== 'object') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error('Data must be a valid object');
   }
 }
