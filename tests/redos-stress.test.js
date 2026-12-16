@@ -85,6 +85,10 @@ const cases = [
   ['cvv: long digits then x', () => validators.cvv('1'.repeat(N) + 'x')],
   ['zipCode uk: long letters', () => validators.zipCode('A'.repeat(N), 'uk')],
   [
+    'zipCode uk: valid-looking then long letters',
+    () => validators.zipCode('SW1A 1A' + 'A'.repeat(N), 'uk'),
+  ],
+  [
     'zipCode ca: repeated A1',
     () => validators.zipCode('A1'.repeat(N / 2), 'ca')
   ],
