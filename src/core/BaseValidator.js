@@ -20,6 +20,20 @@ const { validate, validateAsync } = require('../schema/validate');
 // run of digits many ways, which made long inputs take seconds to reject.)
 const DECIMAL_NUMBER = /^\s*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\s*$/;
 
+// Bounds are part of the schema, not the input, so a bad bound is a
+// programming mistake. Throw when the rule is added instead of failing every
+// value later with an error that looks like the user's fault. Infinity is
+// allowed (between(0, Infinity) means "at least 0"); NaN and non-numbers,
+// including numeric strings, are not.
+function assertNumberBound(method, name, bound) {
+  if (typeof bound !== 'number' || Number.isNaN(bound)) {
+    const shown = typeof bound === 'string' ? "'" + bound + "'" : String(bound);
+    throw new TypeError(
+      method + '(): ' + name + ' must be a number, got ' + shown
+    );
+  }
+}
+
 class BaseValidator {
   constructor(value) {
     this.value = value;
@@ -159,6 +173,13 @@ class BaseValidator {
 
   // Check if value is between min and max (for numbers)
   between(min, max, message) {
+    assertNumberBound('between', 'min', min);
+    assertNumberBound('between', 'max', max);
+    if (min > max) {
+      throw new TypeError(
+        `between(): min (${min}) is greater than max (${max})`
+      );
+    }
     const defaultMessage = `Must be between ${min} and ${max}`;
     this.rules.push(() => {
       if (this._shouldSkipOptional()) {
@@ -188,6 +209,7 @@ class BaseValidator {
   }
 
   min(length, message = `Minimum length is ${length}`) {
+    assertNumberBound('min', 'length', length);
     this.rules.push(() => {
       if (this._shouldSkipOptional()) {
         return new ValidationResult(true);
@@ -214,6 +236,7 @@ class BaseValidator {
   }
 
   max(length, message = `Maximum length is ${length}`) {
+    assertNumberBound('max', 'length', length);
     this.rules.push(() => {
       if (this._shouldSkipOptional()) {
         return new ValidationResult(true);

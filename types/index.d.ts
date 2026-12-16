@@ -203,16 +203,19 @@ declare module 'snap-validate' {
 
     /**
      * Require a numeric value between min and max (inclusive)
+     * @throws {TypeError} If min or max isn't a number (NaN included), or min > max
      */
     between(min: number, max: number, message?: string): BaseValidator;
 
     /**
      * Set minimum length (string/array) or minimum value (number)
+     * @throws {TypeError} If length isn't a number (NaN included)
      */
     min(length: number, message?: string): BaseValidator;
 
     /**
      * Set maximum length (string/array) or maximum value (number)
+     * @throws {TypeError} If length isn't a number (NaN included)
      */
     max(length: number, message?: string): BaseValidator;
 

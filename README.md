@@ -645,9 +645,9 @@ For quick prototypes without a bundler, you can load the package from a CDN that
 - `transform(fn, errorMessage?)` - Transform/sanitize the value before later rules run
 - `equals(compareValue, message?)` - Require strict equality with a value
 - `oneOf(allowedValues, message?)` - Require the value to be one of a set
-- `between(min, max, message?)` - Require a number within an inclusive range
-- `min(length, message?)` - Minimum length (string/array) or value (number)
-- `max(length, message?)` - Maximum length (string/array) or value (number)
+- `between(min, max, message?)` - Require a number within an inclusive range (throws a `TypeError` if `min` or `max` isn't a number, or `min > max`; `Infinity` is allowed)
+- `min(length, message?)` - Minimum length (string/array) or value (number) (throws a `TypeError` if `length` isn't a number)
+- `max(length, message?)` - Maximum length (string/array) or value (number) (throws a `TypeError` if `length` isn't a number)
 - `array(message?)` - Require the value to be an array
 - `arrayOf(validator, message?)` - Validate each item of an array
 - `arrayOfAsync(validator, message?)` - Validate each item of an array (async)
