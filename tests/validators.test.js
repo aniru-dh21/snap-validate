@@ -1286,6 +1286,44 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(true);
     });
 
+    test.each([
+      'EC1A 1BB',
+      'M1 1AE',
+      'B33 8TH',
+      'CR2 6XH',
+      'DN55 1PT',
+      'W1P 1AA',
+      'sw1a 1aa',
+      'SW1A 1AA',
+    ])('should validate UK postcode %s', (postcode) => {
+      const result = validators.zipCode(postcode, 'uk').validate();
+      expect(result.isValid).toBe(true);
+    });
+
+    test.each([
+      'QQ1 1QQ',
+      'V1 1AA',
+      'X1 1AA',
+      'AI1 1AA',
+      'AJ1 1AA',
+      'AZ1 1AA',
+      'W1I 1AA',
+      'SW1I 1AA',
+      'SW1A 1CA',
+      'SW1A 1AV',
+      'GIR 0AA',
+    ])('should reject UK postcode %s with letters Royal Mail never uses', (postcode) => {
+      const result = validators.zipCode(postcode, 'uk').validate();
+      expect(result.isValid).toBe(false);
+    });
+
+    test('should reject a long UK postcode quickly', () => {
+      const start = performance.now();
+      const result = validators.zipCode('SW1A 1A' + 'A'.repeat(5000), 'uk').validate();
+      expect(result.isValid).toBe(false);
+      expect(performance.now() - start).toBeLessThan(50);
+    });
+
     test('should validate German postcode', () => {
       const result = validators.zipCode('10115', 'de').validate();
       expect(result.isValid).toBe(true);
