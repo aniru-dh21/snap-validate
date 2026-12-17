@@ -1295,6 +1295,7 @@ describe('Snap Validate Tests', () => {
       'W1P 1AA',
       'sw1a 1aa',
       'SW1A 1AA',
+      'SW1A1AA'
     ])('should validate UK postcode %s', (postcode) => {
       const result = validators.zipCode(postcode, 'uk').validate();
       expect(result.isValid).toBe(true);
@@ -1311,11 +1312,14 @@ describe('Snap Validate Tests', () => {
       'SW1I 1AA',
       'SW1A 1CA',
       'SW1A 1AV',
-      'GIR 0AA',
-    ])('should reject UK postcode %s with letters Royal Mail never uses', (postcode) => {
-      const result = validators.zipCode(postcode, 'uk').validate();
-      expect(result.isValid).toBe(false);
-    });
+      'GIR 0AA'
+    ])(
+      'should reject UK postcode %s with letters Royal Mail never uses',
+      (postcode) => {
+        const result = validators.zipCode(postcode, 'uk').validate();
+        expect(result.isValid).toBe(false);
+   }
+);
 
     test('should validate German postcode', () => {
       const result = validators.zipCode('10115', 'de').validate();
