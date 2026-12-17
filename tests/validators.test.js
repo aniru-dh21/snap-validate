@@ -1318,8 +1318,8 @@ describe('Snap Validate Tests', () => {
       (postcode) => {
         const result = validators.zipCode(postcode, 'uk').validate();
         expect(result.isValid).toBe(false);
-   }
-);
+      }
+    );
 
     test('should validate German postcode', () => {
       const result = validators.zipCode('10115', 'de').validate();
