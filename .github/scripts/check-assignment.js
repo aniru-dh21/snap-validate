@@ -25,8 +25,10 @@ const SMALL_DOCS_CHANGE_LINES = 6;
 const LABEL = 'needs-assignment';
 
 /**
- * Issue numbers a pull request body says it closes: "Closes #12",
- * "fixes: #12", "Resolves https://github.com/<owner>/<repo>/issues/12".
+ * Issue numbers a pull request body links to: "Closes #12", "fixes: #12",
+ * "Resolves https://github.com/<owner>/<repo>/issues/12", and "Part of #12"
+ * for a shared issue (such as one country of a "more postcode countries"
+ * issue) that the pull request shouldn't close when it's merged.
  * Only this repository's issues count.
  */
 function linkedIssuesFromBody(body, owner, repo) {
@@ -34,7 +36,7 @@ function linkedIssuesFromBody(body, owner, repo) {
   if (!body) {
     return numbers;
   }
-  const keyword = '(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)';
+  const keyword = '(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|part\\s+of)';
   const shortRef = new RegExp(`\\b${keyword}:?\\s+#(\\d+)\\b`, 'gi');
   const urlRef = new RegExp(
     `\\b${keyword}:?\\s+https://github\\.com/([\\w.-]+)/([\\w.-]+)/issues/(\\d+)\\b`,
@@ -126,7 +128,7 @@ function closingMessage({ author, reason, issue }) {
   const reopen =
     "Once you're assigned, reply here and a maintainer will reopen this pull request. You don't need to open a new one.";
   const bodies = {
-    'no-linked-issue': `This pull request doesn't link an issue, so I've closed it for now.\n\n${rule}\n\nPlease find the issue for this change (or open one), comment on it to ask to work on it, and wait to be assigned. Then add \`Closes #<number>\` to this pull request's description and reply here. A maintainer will reopen it.\n\nTypo fixes, broken links and other one-line documentation fixes don't need an issue. If that's what this is, reply here and a maintainer will reopen it.`,
+    'no-linked-issue': `This pull request doesn't link an issue, so I've closed it for now.\n\n${rule}\n\nPlease find the issue for this change (or open one), comment on it to ask to work on it, and wait to be assigned. Then add \`Closes #<number>\` to this pull request's description (or \`Part of #<number>\` if the issue is shared and this pull request only does part of it) and reply here. A maintainer will reopen it.\n\nTypo fixes, broken links and other one-line documentation fixes don't need an issue. If that's what this is, reply here and a maintainer will reopen it.`,
     'assigned-to-someone-else': `Issue #${issue} is already assigned to another contributor, so I've closed this pull request.\n\n${rule}\n\nHave a look at the other open issues labelled \`good first issue\` or \`help wanted\`, and comment on one that isn't assigned yet.`,
     'commented-not-assigned': `You've asked to work on #${issue}, but you haven't been assigned yet, so I've closed this pull request for now.\n\n${rule}\n\nThe maintainer usually replies within a day or two. ${reopen}`,
     'not-commented': `You haven't been assigned to #${issue}, so I've closed this pull request for now.\n\n${rule}\n\nPlease comment on #${issue} to ask to work on it, and wait to be assigned. ${reopen}`

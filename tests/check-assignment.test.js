@@ -137,6 +137,18 @@ describe('assignment check: linkedIssuesFromBody()', () => {
     ).toEqual([7]);
   });
 
+  test('reads "Part of" for a shared issue the pull request should not close', () => {
+    expect(parse('Part of #129 (Switzerland)')).toEqual([129]);
+    expect(parse('part  of: #129')).toEqual([129]);
+    expect(
+      parse('Part of https://github.com/aniru-dh21/snap-validate/issues/129')
+    ).toEqual([129]);
+  });
+
+  test('does not read "part" without "of" as a link', () => {
+    expect(parse('part #129')).toEqual([]);
+  });
+
   test('ignores mentions without a closing keyword', () => {
     expect(parse('Related to #9, see #10')).toEqual([]);
     expect(parse('prefixes #11')).toEqual([]);
@@ -151,6 +163,7 @@ describe('assignment check: linkedIssuesFromBody()', () => {
 describe('assignment check: closingMessage()', () => {
   test.each([
     ['no-linked-issue', undefined, 'link an issue'],
+    ['no-linked-issue', undefined, 'Part of #<number>'],
     ['assigned-to-someone-else', 5, 'already assigned to another contributor'],
     ['commented-not-assigned', 5, "haven't been assigned yet"],
     ['not-commented', 5, 'Please comment on #5']
@@ -302,6 +315,19 @@ describe('assignment check: run()', () => {
       core
     });
     expect(result.action).toBe('pass');
+  });
+
+  test('passes a contributor assigned to a shared issue linked with "Part of"', async () => {
+    const { github, calls } = makeGithub({
+      issues: { 129: { assignees: [{ login: 'Surgoz' }, { login: 'ana' }] } }
+    });
+    const result = await run({
+      github,
+      context: makeContext({ body: 'Part of #129' }),
+      core
+    });
+    expect(result.action).toBe('pass');
+    expect(calls.update).toEqual([]);
   });
 
   test('ignores linked numbers that are pull requests or do not exist', async () => {
