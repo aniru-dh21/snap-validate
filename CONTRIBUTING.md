@@ -155,7 +155,7 @@ describe('Validator Name', () => {
 
 ### Coverage Requirements
 
-- Maintain at least 80% code coverage
+- Maintain at least 95% code coverage
 - All new code must have accompanying tests
 - Tests should cover both happy path and error cases
 
