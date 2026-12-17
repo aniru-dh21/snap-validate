@@ -47,7 +47,8 @@ const postcodeSamples = {
   in: ['110001', '012345'],
   au: ['0800', '08000'],
   fr: ['75008', '7500'],
-  nl: ['1012 AB', '101 AB']
+  nl: ['1012 AB', '101 AB'],
+  ch: ['9490', '0999']
 };
 
 const nextYear = String(new Date().getFullYear() + 1).slice(-2);
@@ -135,7 +136,8 @@ const PRESETS = {
           ['in', 'India'],
           ['au', 'Australia'],
           ['fr', 'France'],
-          ['nl', 'Netherlands']
+          ['nl', 'Netherlands'],
+          ['ch', 'Switzerland']
         ]
       }
     ],

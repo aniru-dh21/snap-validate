@@ -42,7 +42,7 @@ Step-by-step recipes, each tested against the framework's current release: [Reac
 
 ### Why snap-validate?
 
-- **Presets for the fields forms actually have.** Email, phone (US, international and seven countries), credit card with a Luhn check, US/Canadian/UK/German/Indian/Australian/French/Dutch postcodes, and configurable password rules. No regexes to write or maintain.
+- **Presets for the fields forms actually have.** Email, phone (US, international and seven countries), credit card with a Luhn check, postcodes for the US, Canada, the UK, Germany, India, Australia, France, the Netherlands and Switzerland, and configurable password rules. No regexes to write or maintain.
 - **Plain JavaScript.** No schema language to learn and no TypeScript compiler needed. Type definitions are included if you use TypeScript.
 - **Small.** Zero dependencies and under 6 KB minified and brotli-compressed for the whole library, with the budget enforced in CI.
 - **Fits your stack.** CommonJS and ESM, [Standard Schema v1](https://standardschema.dev), and [`safeParse`](#safeparse-parse-style-results) results with errors already grouped by field.
@@ -396,7 +396,12 @@ validators.zipCode('01000', 'fr').validate();
 // Dutch postal code (space is optional)
 validators.zipCode('1012 AB', 'nl').validate();
 validators.zipCode('1012AB', 'nl').validate();
+
+// Swiss postcode (4 digits, 1000-9999; 9490 is also valid for Liechtenstein)
+validators.zipCode('8001', 'ch').validate();
 ```
+
+Swiss postcodes (`'ch'`) must be exactly four ASCII digits from 1000 to 9999, with a first digit from 1 to 9. Spaces, hyphens and the `CH-` prefix are rejected. This checks format only; it does not check whether a specific postcode is assigned. Liechtenstein uses Swiss postcodes, so `9490` is accepted. Source: [Swiss Post street directory instructions](https://www.post.ch/-/media/post/kundenadressen-pflegen/dokumente/anleitung-strassenverzeichnisse.pdf?hash=E010BAF18FEB07EEB800528790A35596&sc_lang=en#page=8).
 
 Country codes work in any case (`'in'` or `'IN'`). An unsupported code fails with `Unsupported country code: zz` rather than being checked against another country's format. The same applies to `phone()` formats.
 

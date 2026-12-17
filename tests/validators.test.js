@@ -1488,6 +1488,24 @@ describe('Snap Validate Tests', () => {
       expect(result.errors).toContain('Invalid zip code format');
     });
 
+    test('should validate Swiss postcode', () => {
+      for (const value of ['1000', '1200', '3000', '8001', '9490']) {
+        const result = validators.zipCode(value, 'ch').validate();
+        expect(result.isValid).toBe(true);
+        expect(result.errors).toHaveLength(0);
+      }
+      expect(validators.zipCode('8001', 'CH').validate().isValid).toBe(true);
+    });
+
+    test.each(['0999', '0000', '999', '10000', '80 01', 'CH-8001'])(
+      'should reject invalid Swiss postcode %s',
+      (value) => {
+        const result = validators.zipCode(value, 'ch').validate();
+        expect(result.isValid).toBe(false);
+        expect(result.errors).toContain('Invalid zip code format');
+      }
+    );
+
     test('should reject invalid US zip code', () => {
       const result = validators.zipCode('1234').validate();
       expect(result.isValid).toBe(false);

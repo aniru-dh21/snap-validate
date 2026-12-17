@@ -50,6 +50,8 @@ validators.uuid('123e4567-e89b-42d3-a456-426614174000');
 validators.zipCode('1012 AB', 'nl');
 validators.zipCode('1012 AB', 'NL');
 validators.zipCode('110001', 'IN');
+validators.zipCode('8001', 'ch');
+validators.zipCode('8001', 'CH');
 validators.phone('5551234567', 'US');
 validators.phone('98765 43210', 'in');
 validators.phone('020 7946 0958', 'UK');
