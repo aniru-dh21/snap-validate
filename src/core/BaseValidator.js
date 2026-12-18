@@ -75,14 +75,33 @@ class BaseValidator {
   }
 
   // Returns true when the field is optional and effectively empty, so a rule
-  // can short-circuit as valid. Pass `false` to NOT treat '' as empty
-  // (array/object rules, where an empty string is a real, invalid value).
+  // can short-circuit as valid. Pass `false` to NOT treat a blank string or an
+  // empty array as empty (array/object rules, where those are real, invalid
+  // values).
   _shouldSkipOptional(emptyStringCounts = true) {
     if (!this.isOptional) {
       return false;
     }
     const v = this.value;
-    return v === null || v === undefined || (emptyStringCounts && v === '');
+    return emptyStringCounts
+      ? this._isMissing()
+      : v === null || v === undefined;
+  }
+
+  // A string with only spaces, or an empty array, is not filled in. `0` and
+  // `false` are real answers and stay present.
+  _isMissing() {
+    const v = this.value;
+    if (v === null || v === undefined) {
+      return true;
+    }
+    if (typeof v === 'string') {
+      return v.trim() === '';
+    }
+    if (Array.isArray(v)) {
+      return v.length === 0;
+    }
+    return false;
   }
 
   required(message = 'This field is required') {
@@ -91,11 +110,7 @@ class BaseValidator {
         return new ValidationResult(true);
       }
 
-      if (
-        this.value === null ||
-        this.value === undefined ||
-        this.value === ''
-      ) {
+      if (this._isMissing()) {
         return new ValidationResult(false, [this._formatError(message)]);
       }
       return new ValidationResult(true);
