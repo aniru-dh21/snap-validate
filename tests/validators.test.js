@@ -1071,6 +1071,44 @@ describe('Snap Validate Tests', () => {
       }
     );
 
+    test.each([
+      'http://0.0.0.0',
+      'http://255.255.255.255:8080',
+      'http://192.168.1.1/path',
+      'http://xn--e1afmkfd.xn--p1ai',
+      'http://my-site.example.com',
+      'http://example.com./',
+      'https://例え.jp',
+      'HTTPS://EXAMPLE.COM',
+      'http://1.2.3',
+      'http://1.2.3.4.5'
+    ])('accepts a valid host in %s', (value) => {
+      expect(validators.url(value).validate().isValid).toBe(true);
+    });
+
+    test.each([
+      'http://-a-.com',
+      'http://a-.com:80',
+      'http://user:pass@-a.com/',
+      'http://example.-sub.com',
+      'http://sub-.example.com/',
+      'http://999.999.999.999',
+      'http://256.1.1.1',
+      'http://1.2.3.999',
+      'http://01.02.03.04',
+      'http://10.0.0.010:8080/'
+    ])('rejects an impossible host in %s', (value) => {
+      expect(validators.url(value).validate().errors).toEqual([
+        'Invalid URL format'
+      ]);
+    });
+
+    test('reports one error when both the host and port are invalid', () => {
+      expect(validators.url('http://-a.com:99999').validate().errors).toEqual([
+        'Invalid URL format'
+      ]);
+    });
+
     test('should validate HTTPS URL', () => {
       const result = validators.url('https://example.com').validate();
       expect(result.isValid).toBe(true);

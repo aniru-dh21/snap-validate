@@ -42,6 +42,20 @@ const cases = [
     'url: long authority before query',
     () => validators.url('http://' + 'a'.repeat(N - 8) + ':x?y')
   ],
+  [
+    'url: many hyphen-edged labels',
+    () => validators.url('http://' + 'a-.'.repeat(N / 3))
+  ],
+  [
+    'url: four long digit groups',
+    () =>
+      validators.url(
+        'http://' +
+          Array(4)
+            .fill('9'.repeat(N / 4 - 1))
+            .join('.')
+      )
+  ],
   ['phone us: long digits', () => validators.phone('1'.repeat(N))],
   ['phone in: long digits', () => validators.phone('9'.repeat(N), 'in')],
   [
