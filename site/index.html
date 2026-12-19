@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>snap-validate: form-ready validators for JavaScript</title>
     <meta name="description"
-        content="Validate email, phone, credit card, postcode and password fields with one function call each. Readable error messages, zero dependencies, under 6 KB. Works with React Hook Form, TanStack Form and tRPC.">
+        content="Validate email, phone, credit card (number, expiry and CVV), postcode and password fields with one function call each. Readable error messages, zero dependencies, under 6 KB. Works with React Hook Form, TanStack Form and tRPC.">
     <link rel="canonical" href="https://aniru-dh21.github.io/snap-validate/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta name="color-scheme" content="light dark">
@@ -14,7 +14,7 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="snap-validate: form-ready validators for JavaScript">
     <meta property="og:description"
-        content="Email, phone, card, postcode and password validation in one call each. Zero dependencies, under 6 KB.">
+        content="Email, phone, card number, expiry, CVV, postcode and password validation in one call each. Zero dependencies, under 6 KB.">
     <meta property="og:url" content="https://aniru-dh21.github.io/snap-validate/">
     <meta property="og:image" content="https://aniru-dh21.github.io/snap-validate/social-preview.png">
     <meta property="og:image:width" content="1280">
@@ -50,7 +50,7 @@
         <section class="hero wrap" aria-labelledby="hero-title">
             <div class="pitch">
                 <h1 id="hero-title">Validate the fields your forms actually have.</h1>
-                <p class="lede">Email, phone, credit card, postcode and password rules. One function call each, readable
+                <p class="lede">Email, phone, credit card (number, expiry and CVV), postcode and password rules. One function call each, readable
                     error messages, zero dependencies, under 6&nbsp;KB.</p>
 
                 <div class="install">
@@ -223,8 +223,9 @@
             <dl class="reasons">
                 <div>
                     <dt>No regexes to write</dt>
-                    <dd>Presets cover email, US and international phone numbers, card numbers with a Luhn check,
-                        card expiry dates and CVVs,
+                    <dd>Presets cover email, phone numbers (US, international, and formats for Canada,
+                        the UK, Germany, India, Australia and France), card numbers with a Luhn check and
+                        brand detection, card expiry dates and CVVs,
                         postcodes for the US, Canada, the UK, Germany, India, Australia, France, the Netherlands and
                         Switzerland, and password rules you can
                         configure.</dd>
