@@ -8,7 +8,9 @@ Step-by-step guides for using snap-validate with popular frameworks. Each one is
 | [TanStack Form](tanstack-form.md) | Pass the schema to the form's `validators` |
 | [tRPC](trpc.md) | Pass the schema to `.input()` |
 | [Hono](hono.md) | `@hono/standard-validator` middleware |
+| [Elysia](elysia.md) | Standard Schema in the route's `body` option |
 | [Express](express.md) | A small middleware using `safeParseAsync` |
+| [Koa](koa.md) | A small middleware using `safeParseAsync` |
 | [Fastify](fastify.md) | Call `safeParse` in the route handler (or a `preValidation` hook) |
 | [Next.js server actions](nextjs-server-actions.md) | `safeParse` inside the action, `fieldErrors` back to `useActionState` |
 
