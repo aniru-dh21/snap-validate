@@ -38,7 +38,18 @@ const buildError = (issues) => {
       formErrors.push(issue.message);
     } else {
       const field = String(key);
-      (fieldErrors[field] = fieldErrors[field] || []).push(issue.message);
+      // Own-property check, so a field named "constructor" or "toString"
+      // doesn't find the inherited function. defineProperty also stores a
+      // "__proto__" field as a normal key instead of changing the prototype.
+      if (!Object.prototype.hasOwnProperty.call(fieldErrors, field)) {
+        Object.defineProperty(fieldErrors, field, {
+          value: [],
+          enumerable: true,
+          writable: true,
+          configurable: true
+        });
+      }
+      fieldErrors[field].push(issue.message);
     }
   }
 

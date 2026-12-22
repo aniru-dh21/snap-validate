@@ -137,3 +137,79 @@ describe('safeParseAsync', () => {
     expect(r).toEqual({ success: true, data: '123' });
   });
 });
+
+describe('safeParse with field names that exist on Object.prototype', () => {
+  const { safeParse, safeParseAsync, validators } = require('../src/index');
+  // A schema that reports an issue on whatever key it is given, like a
+  // record schema from another library would.
+  const recordSchema = {
+    '~standard': {
+      version: 1,
+      vendor: 'test',
+      validate: (data) => ({
+        issues: Object.keys(data).map((key) => ({
+          message: 'Invalid',
+          path: [key]
+        }))
+      })
+    }
+  };
+
+  test.each([
+    'constructor',
+    'toString',
+    'hasOwnProperty',
+    'valueOf',
+    '__proto__'
+  ])('reports an issue on "%s" instead of throwing', (key) => {
+    const data = JSON.parse(`{"${key}": "x"}`);
+    const result = safeParse(recordSchema, data);
+    expect(result.success).toBe(false);
+    expect(
+      Object.prototype.hasOwnProperty.call(result.error.fieldErrors, key)
+    ).toBe(true);
+    expect(result.error.fieldErrors[key]).toEqual(['Invalid']);
+  });
+
+  test('keeps fieldErrors a normal object and leaves its prototype alone', () => {
+    const { fieldErrors } = safeParse(
+      recordSchema,
+      JSON.parse('{"__proto__": "x"}')
+    ).error;
+    expect(Object.getPrototypeOf(fieldErrors)).toBe(Object.prototype);
+    // Methods from Object.prototype still work on fieldErrors
+    expect(typeof fieldErrors.hasOwnProperty).toBe('function');
+    expect(Object.keys(fieldErrors)).toEqual(['__proto__']);
+    expect({}.polluted).toBeUndefined();
+  });
+
+  test('collects several messages for the same inherited name', () => {
+    const twice = {
+      '~standard': {
+        version: 1,
+        vendor: 'test',
+        validate: () => ({
+          issues: [
+            { message: 'a', path: ['toString'] },
+            { message: 'b', path: ['toString'] }
+          ]
+        })
+      }
+    };
+    expect(safeParse(twice, {}).error.fieldErrors.toString).toEqual(['a', 'b']);
+  });
+
+  test('works for snap-validate schemas with such field names, sync and async', async () => {
+    const schema = {
+      constructor: validators.email,
+      toString: validators.email
+    };
+    const data = { constructor: 'bad', toString: 'bad' };
+    expect(safeParse(schema, data).error.fieldErrors).toEqual({
+      constructor: ['Invalid email format'],
+      toString: ['Invalid email format']
+    });
+    const asyncResult = await safeParseAsync(schema, data);
+    expect(asyncResult.success).toBe(false);
+  });
+});
