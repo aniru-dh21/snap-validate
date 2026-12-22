@@ -2,7 +2,7 @@
 
 Validate Elysia request bodies with snap-validate. Elysia 1.4 accepts [Standard Schema](https://standardschema.dev) for `body`, so the schema goes straight into the route options and Elysia rejects a bad body before your handler runs.
 
-_Tested with elysia 1.4.34, @elysiajs/node 1.x and snap-validate 0.5.3._
+_Tested with elysia 1.4.34, @elysiajs/node 1.4.5 and snap-validate 0.5.3._
 
 ## Install
 
@@ -62,6 +62,8 @@ A valid body reaches the handler with the field transforms applied, so `"  ANA@E
 ## What Elysia hands the error handler
 
 A failed Standard Schema validation arrives as `code === 'VALIDATION'`. `error.all` carries one entry per issue, with the field name in `path` and the message from snap-validate in `message`, which is what the `onError` above turns into `fieldErrors`. Without that handler Elysia answers `422` with its own validation payload.
+
+The `return` for every other code is what keeps the handler honest: it reshapes validation errors and leaves the rest alone, so a route that throws still answers with its own status. A `throw new Error('database is down')` in a handler comes back as a `500` with that message, not as a `400` with field errors.
 
 ## Validating in the handler instead
 

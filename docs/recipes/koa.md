@@ -70,7 +70,7 @@ Posting `{ "email": "ana@", "phone": "0412", "password": "hunter2" }` returns `4
 }
 ```
 
-A request with no body gets a `400` listing the required fields, not a crash:
+The `return` after the `400` is the part that matters: without it the route handler would run on a body that failed validation. The same path covers a request with no body at all, and a server with no body parser registered, where `ctx.request.body` is `undefined` and the schema is handed `{}`. That gets a `400` listing the required fields, not a crash:
 
 ```json
 {
