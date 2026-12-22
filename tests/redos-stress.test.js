@@ -114,6 +114,7 @@ const cases = [
   ['zipCode fr: long digits', () => validators.zipCode('1'.repeat(N), 'fr')],
   ['zipCode nl: long digits', () => validators.zipCode('1'.repeat(N), 'nl')],
   ['zipCode ch: long digits', () => validators.zipCode('1'.repeat(N), 'ch')],
+  ['zipCode br: long digits', () => validators.zipCode('1'.repeat(N), 'br')],
   ['uuid: long hex', () => validators.uuid('a'.repeat(N))],
   ['uuid: repeated groups', () => validators.uuid('aaaaaaaa-'.repeat(N / 9))],
   ['email: many dots', () => validators.email('a' + '.'.repeat(N) + '@b.co')],

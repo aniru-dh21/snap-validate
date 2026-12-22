@@ -122,7 +122,8 @@ declare module 'snap-validate' {
     | 'au'
     | 'fr'
     | 'nl'
-    | 'ch';
+    | 'ch'
+    | 'br';
 
   /**
    * Custom validation function that returns boolean, an error string, or a

@@ -53,6 +53,8 @@ validators.zipCode('1012 AB', 'NL');
 validators.zipCode('110001', 'IN');
 validators.zipCode('8001', 'ch');
 validators.zipCode('8001', 'CH');
+validators.zipCode('01310-100', 'br');
+validators.zipCode('01310-100', 'BR');
 validators.phone('5551234567', 'US');
 validators.phone('98765 43210', 'in');
 validators.phone('020 7946 0958', 'UK');

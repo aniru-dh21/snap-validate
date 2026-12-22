@@ -1674,6 +1674,42 @@ describe('Snap Validate Tests', () => {
       }
     );
 
+    test('should validate Brazilian postcode', () => {
+      for (const value of [
+        '01310-100',
+        '01310100',
+        '20040-020',
+        '70040-010',
+        '69005-070'
+      ]) {
+        const result = validators.zipCode(value, 'br').validate();
+        expect(result.isValid).toBe(true);
+        expect(result.errors).toHaveLength(0);
+      }
+      expect(validators.zipCode('01310-100', 'BR').validate().isValid).toBe(
+        true
+      );
+    });
+
+    test.each([
+      '1310-100',
+      '01310-10',
+      '013101000',
+      '01310-1000',
+      '0131-0100',
+      '013101-00',
+      '01310--100',
+      '01310 100',
+      '01.310-100',
+      '0131A-100',
+      'ABCDE-FGH',
+      'CEP 01310-100'
+    ])('should reject invalid Brazilian postcode %s', (value) => {
+      const result = validators.zipCode(value, 'br').validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Invalid zip code format');
+    });
+
     test('should reject invalid US zip code', () => {
       const result = validators.zipCode('1234').validate();
       expect(result.isValid).toBe(false);
