@@ -31,10 +31,12 @@ const signupSchema = {
 
 export const actions = {
   default: async ({ request }) => {
-    const values = Object.fromEntries(await request.formData());
-    const result = safeParse(signupSchema, values);
+    const data = Object.fromEntries(await request.formData());
+    const result = safeParse(signupSchema, data);
 
     if (!result.success) {
+      // Only send back what is safe to refill, never a password.
+      const values = { email: data.email, age: data.age };
       return fail(400, { errors: result.error.fieldErrors, values });
     }
 
@@ -43,7 +45,9 @@ export const actions = {
 };
 ```
 
-`safeParse` returns `error.fieldErrors`, which maps each field name to its list of messages. `fail` sends it back with the submitted `values` and a 400 status, so the page can show both the message and what was typed.
+`safeParse` returns `error.fieldErrors`, which maps each field name to its list of messages. `fail` sends it back with a 400 status, so the page can show both the message and what was typed.
+
+`values` is built from the two fields rather than passing the whole form back. `Object.fromEntries` holds everything that was submitted, so a form that later gains a password field would otherwise return that password in the response, and a password is exactly the field you never want echoed.
 
 ## The page
 
@@ -54,7 +58,7 @@ export const actions = {
   let { form } = $props();
 </script>
 
-<form method="POST">
+<form method="POST" novalidate>
   <label>
     Email
     <input name="email" type="email" value={form?.values?.email ?? ''} />
@@ -81,6 +85,8 @@ export const actions = {
 
 `form` is the value the action returned, and it is `null` until the form is submitted. `page.status` carries the code passed to `fail`, so a failed submission is a real 400 rather than a 200 with an error in the body. The inputs read `form?.values` so a rejected submission comes back with the email and age still in them.
 
+`novalidate` turns off the browser's own checks, so the server's messages are the ones a reader sees. With `type="email"` and no `novalidate`, the browser stops `nope` before anything is submitted and the schema never runs, which makes a recipe about server-side validation look like it does nothing.
+
 The form works with JavaScript switched off. `use:enhance` from `$app/forms` upgrades it to submit in place without a full page load, and the action's return value reaches the page the same way.
 
 ## FormData values are always strings
@@ -95,11 +101,13 @@ The same applies to checkboxes (the value is `"on"` unless you give the input a 
 
 ## What the action returns
 
-For an empty submission the action returns the required-field errors rather than throwing:
+For an empty submission the action returns the required-field errors rather than throwing. A browser sends `''` for each input it holds, so the values come back empty rather than absent:
 
 ```json
-{ "errors": { "email": ["Email is required"], "age": ["Number is required"] }, "values": {} }
+{ "errors": { "email": ["Email is required"], "age": ["Number is required"] }, "values": { "email": "", "age": "" } }
 ```
+
+(`values` is `{}` only when no fields were sent at all, which is what a request with an empty body looks like.)
 
 An invalid email with an underage value returns both messages, with the typed values beside them:
 
@@ -137,10 +145,12 @@ const signupSchema = {
 
 export const actions = {
   default: async ({ request }) => {
-    const values = Object.fromEntries(await request.formData());
-    const result = await safeParseAsync(signupSchema, values);
+    const data = Object.fromEntries(await request.formData());
+    const result = await safeParseAsync(signupSchema, data);
 
     if (!result.success) {
+      // Only send back what is safe to refill, never a password.
+      const values = { email: data.email, age: data.age };
       return fail(400, { errors: result.error.fieldErrors, values });
     }
 
