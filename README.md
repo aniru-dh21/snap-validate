@@ -669,8 +669,8 @@ For quick prototypes without a bundler, you can load the package from a CDN that
 - `arrayOfAsync(validator, message?)` - Validate each item of an array (async)
 - `object(schema, message?)` - Validate a nested object against a schema
 - `objectAsync(schema, message?)` - Validate a nested object against a schema (async)
-- `pattern(regex, message?)` - Pattern matching validation with safety checks
-- `patternAsync(regex, message?)` - Async pattern validation (length + static-safety guards)
+- `pattern(regex, message?)` - Pattern matching validation with safety checks. Fails for anything that isn't a string or a finite number; `null`, `undefined` and `''` are skipped
+- `patternAsync(regex, message?)` - Async pattern validation (length + static-safety guards). Fails for anything that isn't a string or a finite number; `null`, `undefined` and `''` are skipped
 - `when(condition, validator)` - Conditional validation
 - `custom(fn, message?)` - Custom synchronous validation
 - `customAsync(fn, message?)` - Custom asynchronous validation

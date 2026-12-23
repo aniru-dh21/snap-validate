@@ -69,8 +69,12 @@ const safeRegexTestSync = (regex, str, maxLength = MAX_INPUT_LENGTH) => {
   return regex.test(str);
 };
 
+// Only strings and finite numbers are text; arrays, objects and booleans are not
+const isText = (v) => typeof v === 'string' || Number.isFinite(v);
+
 module.exports = {
   MAX_INPUT_LENGTH,
+  isText,
   isRegexSafe,
   safeRegexTest,
   safeRegexTestSync

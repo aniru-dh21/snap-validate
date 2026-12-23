@@ -9,7 +9,8 @@ const {
   MAX_INPUT_LENGTH,
   isRegexSafe,
   safeRegexTest,
-  safeRegexTestSync
+  safeRegexTestSync,
+  isText
 } = require('../utils/safeRegex');
 const { validate, validateAsync } = require('../schema/validate');
 
@@ -466,10 +467,11 @@ class BaseValidator {
       }
 
       if (this.value != null && this.value !== '') {
-        const stringValue = String(this.value);
-
         try {
-          if (!safeRegexTestSync(regex, stringValue)) {
+          if (
+            !isText(this.value) ||
+            !safeRegexTestSync(regex, String(this.value))
+          ) {
             return new ValidationResult(false, [this._formatError(message)]);
           }
         } catch (error) {
@@ -501,7 +503,7 @@ class BaseValidator {
       }
 
       if (this.value != null && this.value !== '') {
-        const stringValue = String(this.value);
+        const stringValue = isText(this.value) && String(this.value);
 
         if (stringValue.length > MAX_INPUT_LENGTH) {
           return new ValidationResult(false, [
@@ -510,7 +512,8 @@ class BaseValidator {
         }
 
         try {
-          const result = await safeRegexTest(regex, stringValue);
+          const result =
+            stringValue && (await safeRegexTest(regex, stringValue));
           if (!result) {
             return new ValidationResult(false, [this._formatError(message)]);
           }

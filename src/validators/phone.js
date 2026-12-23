@@ -1,5 +1,5 @@
 const { BaseValidator } = require('../core/BaseValidator');
-const { safeRegexTestSync } = require('../utils/safeRegex');
+const { safeRegexTestSync, isText } = require('../utils/safeRegex');
 
 const phoneRegex = {
   us: /^(\+1|1)?[0-9]{10}$/,
@@ -129,6 +129,7 @@ const phone = (value, format = 'us') => {
         return `Unsupported phone format: ${format}`;
       }
 
+      if (!isText(val)) return 'Invalid phone number format';
       const text = String(val);
 
       if (country) {
