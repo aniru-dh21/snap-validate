@@ -1,5 +1,5 @@
 const { BaseValidator } = require('../core/BaseValidator');
-const { safeRegexTestSync } = require('../utils/safeRegex');
+const { safeRegexTestSync, isText } = require('../utils/safeRegex');
 
 const zipRegex = {
   us: /^\d{5}(-\d{4})?$/,
@@ -32,7 +32,10 @@ const zipCode = (value, country = 'us') => {
       if (!regex) {
         return `Unsupported country code: ${country}`;
       }
-      return safeRegexTestSync(regex, String(val)) || 'Invalid zip code format';
+      return (
+        (isText(val) && safeRegexTestSync(regex, String(val))) ||
+        'Invalid zip code format'
+      );
     });
 };
 

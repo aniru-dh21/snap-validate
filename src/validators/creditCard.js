@@ -1,5 +1,5 @@
 const { BaseValidator } = require('../core/BaseValidator');
-const { safeRegexTestSync } = require('../utils/safeRegex');
+const { safeRegexTestSync, isText } = require('../utils/safeRegex');
 const { detectCardBrand, getBrandLengths } = require('../utils/cardBrand');
 
 const luhnCheck = (num) => {
@@ -26,11 +26,12 @@ const creditCard = (value) => {
     .required('Credit card number is required')
     .custom((val) => {
       // required() already handles emptiness; skip the digit/Luhn checks
-      // for falsy values to avoid emitting a second error.
-      if (!val) {
+      // for empty values to avoid emitting a second error.
+      if (val === null || val === undefined || val === '') {
         return true;
       }
 
+      if (!isText(val)) return 'Credit card must be 13-19 digits';
       const cleanValue = String(val).replace(/[\s-]/g, '');
 
       if (!safeRegexTestSync(/^\d{13,19}$/, cleanValue)) {

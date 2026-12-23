@@ -1,11 +1,12 @@
 const { BaseValidator } = require('../core/BaseValidator');
-const { MAX_INPUT_LENGTH } = require('../utils/safeRegex');
+const { MAX_INPUT_LENGTH, isText } = require('../utils/safeRegex');
 
 const urlRegex = /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i;
 
 // Returns the host and port of a URL that already matched urlRegex, without
 // any `user:pass@`. Returns null when the pattern rule will report the URL.
 const getHost = (value) => {
+  if (!isText(value)) return null;
   const text = String(value);
   // The pattern rule already reports oversized or malformed URLs.
   if (text.length > MAX_INPUT_LENGTH || !urlRegex.test(text)) return null;

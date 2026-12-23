@@ -1,5 +1,6 @@
 const {
   MAX_INPUT_LENGTH,
+  isText,
   isRegexSafe,
   safeRegexTest,
   safeRegexTestSync
@@ -68,6 +69,28 @@ describe('safeRegexTestSync', () => {
       'Input too long for pattern validation'
     );
     expect(safeRegexTestSync(/^a+$/, 'aaa', 3)).toBe(true);
+  });
+});
+
+describe('isText', () => {
+  test.each(['', 'abc', 0, -1.5])('accepts %p', (value) => {
+    expect(isText(value)).toBe(true);
+  });
+
+  test.each([
+    [[]],
+    [['a']],
+    [{}],
+    [{ toString: () => 'a' }],
+    [true],
+    [false],
+    [NaN],
+    [Infinity],
+    [null],
+    [undefined],
+    [new String('a')]
+  ])('rejects %p', (value) => {
+    expect(isText(value)).toBe(false);
   });
 });
 

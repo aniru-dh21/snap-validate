@@ -1,5 +1,5 @@
 const { BaseValidator } = require('../core/BaseValidator');
-const { safeRegexTestSync } = require('../utils/safeRegex');
+const { safeRegexTestSync, isText } = require('../utils/safeRegex');
 
 const MAX_MONTHS_AHEAD = 20 * 12;
 
@@ -38,6 +38,7 @@ const cardExpiry = (value, { now } = {}) => {
         return true;
       }
 
+      if (!isText(val)) return 'Invalid expiry date';
       const text = String(val).replace(/\s/g, '');
 
       // MM/YY, MM/YYYY or MMYY

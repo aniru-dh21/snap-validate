@@ -116,6 +116,18 @@ const cases = [
   ['zipCode ch: long digits', () => validators.zipCode('1'.repeat(N), 'ch')],
   ['zipCode br: long digits', () => validators.zipCode('1'.repeat(N), 'br')],
   ['uuid: long hex', () => validators.uuid('a'.repeat(N))],
+  // A long string inside an array (#161)
+  ['email: array', () => validators.email(['a@' + 'a'.repeat(N) + '@'])],
+  ['url: array', () => validators.url(['http://a' + 'a'.repeat(N) + ' x'])],
+  ['uuid: array', () => validators.uuid(['a'.repeat(N)])],
+  ['numeric: array', () => validators.numeric(['1'.repeat(N) + 'x'])],
+  ['alphanumeric: array', () => validators.alphanumeric(['a'.repeat(N) + '!'])],
+  ['password: array', () => validators.password(['a'.repeat(N)])],
+  ['zipCode: array', () => validators.zipCode(['1'.repeat(N)])],
+  ['phone: array', () => validators.phone(['1'.repeat(N)])],
+  ['cvv: array', () => validators.cvv(['1'.repeat(N)])],
+  ['cardExpiry: array', () => validators.cardExpiry(['1'.repeat(N) + 'x'])],
+  ['creditCard: array', () => validators.creditCard(['4'.repeat(N)])],
   ['uuid: repeated groups', () => validators.uuid('aaaaaaaa-'.repeat(N / 9))],
   ['email: many dots', () => validators.email('a' + '.'.repeat(N) + '@b.co')],
   [

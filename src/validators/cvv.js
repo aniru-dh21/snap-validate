@@ -1,5 +1,5 @@
 const { BaseValidator } = require('../core/BaseValidator');
-const { safeRegexTestSync } = require('../utils/safeRegex');
+const { safeRegexTestSync, isText } = require('../utils/safeRegex');
 const { getBrandLengths } = require('../utils/cardBrand');
 
 const cvv = (value, { brand } = {}) => {
@@ -20,7 +20,9 @@ const cvv = (value, { brand } = {}) => {
     const brandRegex = key === 'amex' ? /^\d{4}$/ : /^\d{3}$/;
     const regex = hasBrand ? brandRegex : /^\d{3,4}$/;
 
-    return safeRegexTestSync(regex, String(val)) || 'Invalid CVV';
+    return (
+      (isText(val) && safeRegexTestSync(regex, String(val))) || 'Invalid CVV'
+    );
   });
 };
 
