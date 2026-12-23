@@ -1,0 +1,152 @@
+# SvelteKit form actions
+
+Validate a form submission in a `+page.server.js` action with `safeParse`. The action runs on the server, so the schema never reaches the browser, and `fieldErrors` is already the shape the page needs to render a message next to each input.
+
+_Tested with SvelteKit 3.7, Svelte 5.63 and snap-validate 0.5.3._
+
+## Create the project
+
+```bash
+npx sv create my-app
+cd my-app
+npm install snap-validate
+```
+
+Nothing else needs wiring. On SvelteKit 3 the kit configuration lives in `vite.config.js` through the `sveltekit()` plugin, so there is no `svelte.config.js` to edit.
+
+## The form action
+
+A default action receives the request. Convert its `FormData` with `Object.fromEntries` and hand it to `safeParse`:
+
+```js
+// src/routes/+page.server.js
+import { fail } from '@sveltejs/kit';
+import { validators, safeParse } from 'snap-validate';
+
+const signupSchema = {
+  email: validators.email,
+  // FormData values are always strings, so convert before comparing numbers.
+  age: (value) => validators.numeric(value).transform(Number).min(18, 'You must be 18 or older')
+};
+
+export const actions = {
+  default: async ({ request }) => {
+    const values = Object.fromEntries(await request.formData());
+    const result = safeParse(signupSchema, values);
+
+    if (!result.success) {
+      return fail(400, { errors: result.error.fieldErrors, values });
+    }
+
+    return { errors: {}, created: result.data.email };
+  }
+};
+```
+
+`safeParse` returns `error.fieldErrors`, which maps each field name to its list of messages. `fail` sends it back with the submitted `values` and a 400 status, so the page can show both the message and what was typed.
+
+## The page
+
+```svelte
+<!-- src/routes/+page.svelte -->
+<script>
+  /** @type {import('./$types').PageProps} */
+  let { form } = $props();
+</script>
+
+<form method="POST">
+  <label>
+    Email
+    <input name="email" type="email" value={form?.values?.email ?? ''} />
+  </label>
+  {#if form?.errors?.email}
+    <p>{form.errors.email[0]}</p>
+  {/if}
+
+  <label>
+    Age
+    <input name="age" type="number" value={form?.values?.age ?? ''} />
+  </label>
+  {#if form?.errors?.age}
+    <p>{form.errors.age[0]}</p>
+  {/if}
+
+  <button>Sign up</button>
+
+  {#if form?.created}
+    <p>Created {form.created}</p>
+  {/if}
+</form>
+```
+
+`form` is the value the action returned, and it is `null` until the form is submitted. `page.status` carries the code passed to `fail`, so a failed submission is a real 400 rather than a 200 with an error in the body. The inputs read `form?.values` so a rejected submission comes back with the email and age still in them.
+
+The form works with JavaScript switched off. `use:enhance` from `$app/forms` upgrades it to submit in place without a full page load, and the action's return value reaches the page the same way.
+
+## FormData values are always strings
+
+Every value in `FormData` is a string, even when the input is `<input type="number">`. A numeric rule therefore has to convert before it compares: without `transform(Number)`, `min(18)` measures the *length* of `"20"` rather than its value, and the check passes or fails for the wrong reason. `transform` runs before the following rules, so `min`, `between` and `max` then compare numbers.
+
+```js
+age: (value) => validators.numeric(value).transform(Number).min(18, 'You must be 18 or older')
+```
+
+The same applies to checkboxes (the value is `"on"` unless you give the input a `value`) and to multi-value fields, where `Object.fromEntries` keeps only the last entry for a repeated name. Use `formData.getAll(name)` when a field can submit several values.
+
+## What the action returns
+
+For an empty submission the action returns the required-field errors rather than throwing:
+
+```json
+{ "errors": { "email": ["Email is required"], "age": ["Number is required"] }, "values": {} }
+```
+
+An invalid email with an underage value returns both messages, with the typed values beside them:
+
+```json
+{
+  "errors": {
+    "email": ["Invalid email format"],
+    "age": ["You must be 18 or older"]
+  },
+  "values": { "email": "nope", "age": "12" }
+}
+```
+
+A valid submission returns `{ "errors": {}, "created": "ana@example.com" }`, where `created` comes from `result.data` — the parsed, transformed values rather than the raw strings.
+
+## Async checks
+
+A database check is an async rule, and `safeParse` cannot run one — it throws with `safeParse: this schema has async rules; use safeParseAsync instead`. Declare the rule with `customAsync` and use `safeParseAsync`:
+
+```js
+// src/routes/+page.server.js
+import { fail } from '@sveltejs/kit';
+import { validators, safeParseAsync } from 'snap-validate';
+
+// isEmailTaken is your own database lookup, e.g. a Prisma or SQL query.
+
+const signupSchema = {
+  email: (value) =>
+    validators.email(value).customAsync(
+      async (email) => !(await isEmailTaken(email)),
+      'Email is already registered'
+    ),
+  age: (value) => validators.numeric(value).transform(Number).min(18, 'You must be 18 or older')
+};
+
+export const actions = {
+  default: async ({ request }) => {
+    const values = Object.fromEntries(await request.formData());
+    const result = await safeParseAsync(signupSchema, values);
+
+    if (!result.success) {
+      return fail(400, { errors: result.error.fieldErrors, values });
+    }
+
+    return { errors: {}, created: result.data.email };
+  }
+};
+```
+
+`safeParseAsync` returns the same `{ success, data, error }` shape, so the page does not change.
