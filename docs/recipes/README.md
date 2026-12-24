@@ -14,6 +14,7 @@ Step-by-step guides for using snap-validate with popular frameworks. Each one is
 | [Fastify](fastify.md) | Call `safeParse` in the route handler (or a `preValidation` hook) |
 | [Next.js server actions](nextjs-server-actions.md) | `safeParse` inside the action, `fieldErrors` back to `useActionState` |
 | [SvelteKit form actions](sveltekit.md) | `safeParse` inside a `+page.server.js` action, `fail(400, { errors, values })` back to the page |
+| [React Router form actions](react-router.md) | `safeParse` inside a route `action`, `data({ errors, values }, { status: 400 })` back to `useActionData` |
 
 The first four work because snap-validate implements [Standard Schema](https://standardschema.dev). Any other tool that accepts a Standard Schema works the same way: wrap your schema with `toStandardSchema()` and pass it in.
 
