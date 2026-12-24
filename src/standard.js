@@ -44,6 +44,9 @@ const fromFactory = (factory) => ({
       let instance;
       try {
         instance = factory(value);
+        if (!instance || typeof instance.validate !== 'function') {
+          throw new TypeError('expected a validator');
+        }
       } catch (error) {
         return {
           issues: [{ message: `Validator setup error: ${error.message}` }]
@@ -87,6 +90,9 @@ const fromSchemaObject = (schema) => ({
             typeof validator === 'function'
               ? validator(data[field])
               : validator;
+          if (!instance || typeof instance.validate !== 'function') {
+            throw new TypeError('expected a validator');
+          }
           if (typeof validator !== 'function') {
             // Instance provided directly: bind the current field value.
             instance.value = data[field];
