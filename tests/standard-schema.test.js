@@ -2,7 +2,13 @@
  * Standard Schema v1 conformance tests (https://standardschema.dev)
  * Drop into tests/ — runs under the existing Jest setup.
  */
-const { BaseValidator, validators, toStandardSchema } = require('../src/index');
+const {
+  BaseValidator,
+  validators,
+  toStandardSchema,
+  safeParse,
+  safeParseAsync
+} = require('../src/index');
 
 // Generic consumer: uses only the spec, nothing snap-validate-specific.
 async function consume(schema, data) {
@@ -59,6 +65,15 @@ describe('Standard Schema v1', () => {
       expect(a.value).toBe('alpha');
       expect(b.issues).toBeDefined();
     });
+
+    it('returns a setup issue when the factory returns nothing', async () => {
+      const schema = toStandardSchema(() => {});
+      const result = await consume(schema, 'test');
+
+      expect(result.issues).toEqual([
+        { message: 'Validator setup error: expected a validator' }
+      ]);
+    });
   });
 
   describe('toStandardSchema(schemaObject)', () => {
@@ -100,6 +115,7 @@ describe('Standard Schema v1', () => {
           age: 20
         }) instanceof Promise
       ).toBe(false);
+
       const mixed = toStandardSchema({
         email: validators.email,
         handle: (v) =>
@@ -107,13 +123,119 @@ describe('Standard Schema v1', () => {
             async (x) => x.length > 2 || 'too short'
           )
       });
+
       const ret = mixed['~standard'].validate({
         email: 'a@b.com',
         handle: 'okay'
       });
+
       expect(ret instanceof Promise).toBe(true);
       const r = await ret;
       expect(r.issues).toBeUndefined();
+    });
+
+    it.each([{}, 'invalid', 42, null])(
+      'returns a setup issue for invalid field validator: %p',
+      async (invalidValidator) => {
+        const schema = toStandardSchema({
+          age: invalidValidator
+        });
+
+        const result = await consume(schema, { age: 20 });
+
+        expect(result.issues).toEqual([
+          {
+            message: 'Validation setup error - expected a validator',
+            path: ['age']
+          }
+        ]);
+      }
+    );
+
+    it('reports an invalid field factory that returns nothing', async () => {
+      const schema = toStandardSchema({
+        email: () => {}
+      });
+
+      const result = await consume(schema, {
+        email: 'test@example.com'
+      });
+
+      expect(result.issues).toEqual([
+        {
+          message: 'Validation setup error - expected a validator',
+          path: ['email']
+        }
+      ]);
+    });
+
+    it('does not hide other field validation errors', async () => {
+      const schema = toStandardSchema({
+        email: validators.email,
+        age: {}
+      });
+
+      const result = await consume(schema, {
+        email: 'invalid-email',
+        age: 20
+      });
+
+      expect(result.issues.length).toBeGreaterThanOrEqual(2);
+      expect(result.issues.some((issue) => issue.path[0] === 'age')).toBe(true);
+      expect(result.issues.some((issue) => issue.path[0] === 'email')).toBe(
+        true
+      );
+    });
+  });
+
+  describe('safeParse invalid validators', () => {
+    it.each([{}, 'invalid', 42, null])(
+      'returns an error instead of throwing for field %p',
+      (invalidValidator) => {
+        const result = safeParse({ age: invalidValidator }, { age: 20 });
+
+        expect(result.success).toBe(false);
+        expect(result.error.issues).toContainEqual({
+          message: 'Validation setup error - expected a validator',
+          path: ['age']
+        });
+      }
+    );
+
+    it('handles a factory that returns nothing', () => {
+      const result = safeParse(() => {}, 'test');
+
+      expect(result.success).toBe(false);
+      expect(result.error.issues).toContainEqual({
+        message: 'Validator setup error: expected a validator'
+      });
+    });
+  });
+
+  describe('safeParseAsync invalid validators', () => {
+    it.each([{}, 'invalid', 42, null])(
+      'returns an error instead of rejecting for field %p',
+      async (invalidValidator) => {
+        const result = await safeParseAsync(
+          { age: invalidValidator },
+          { age: 20 }
+        );
+
+        expect(result.success).toBe(false);
+        expect(result.error.issues).toContainEqual({
+          message: 'Validation setup error - expected a validator',
+          path: ['age']
+        });
+      }
+    );
+
+    it('handles a factory that returns nothing', async () => {
+      const result = await safeParseAsync(() => {}, 'test');
+
+      expect(result.success).toBe(false);
+      expect(result.error.issues).toContainEqual({
+        message: 'Validator setup error: expected a validator'
+      });
     });
   });
 
