@@ -622,6 +622,8 @@ try {
 }
 ```
 
+Every default message, and when it is produced, is listed in [docs/messages.md](docs/messages.md).
+
 ## Browser Usage
 
 Snap Validate provides both CommonJS (`require`) and ESM (`import`) entry points via its `exports` map (`src/index.js` and `esm/index.mjs`). In browser projects, you still need a bundler — such as [Vite](https://vitejs.dev/), [webpack](https://webpack.js.org/), [esbuild](https://esbuild.github.io/), or [Rollup](https://rollupjs.org/) — because `esm/index.mjs` wraps the CommonJS source:
