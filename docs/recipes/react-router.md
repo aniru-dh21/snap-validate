@@ -31,24 +31,35 @@ const signupSchema = {
     validators.numeric(value).transform(Number).min(18, "You must be 18 or older"),
 };
 
+type ActionData = {
+  errors: Record<string, string[]>;
+  values?: { email: string; age: string };
+  created?: string;
+};
+
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const values = Object.fromEntries(formData);
-  const result = safeParse(signupSchema, values);
+  const result = safeParse<{ email: string; age: number }>(signupSchema, values);
 
   if (!result.success) {
     // Only send back what is safe to refill, never a password.
-    return data(
-      { errors: result.error.fieldErrors, values: { email: values.email, age: values.age } },
+    return data<ActionData>(
+      {
+        errors: result.error.fieldErrors,
+        values: { email: String(values.email ?? ""), age: String(values.age ?? "") },
+      },
       { status: 400 },
     );
   }
 
-  return data({ errors: {}, created: result.data.email });
+  return data<ActionData>({ errors: {}, created: result.data.email });
 }
 ```
 
 `safeParse` returns `error.fieldErrors`, which maps each field name to its list of messages. `data(body, { status: 400 })` sends that back with a real 400, so the page can show both the message and what was typed. The old `json()` helper is gone in React Router 8; returning a plain object instead of calling `data()` would send a 200 with an error in the body.
+
+`ActionData` is what the page reads back, and `data<ActionData>(...)` makes the action's return type that shape rather than `unknown`. Without it `result.data` is `unknown` and the component cannot read `values` or `errors`, which is what `tsc` complains about first. The generic on `safeParse<{ email: string; age: number }>` is what makes `result.data.email` a `string` once the submission passes.
 
 `values` is built from the two fields rather than passing the whole form back. `Object.fromEntries` holds everything that was submitted, so a form that later gains a password field would otherwise return that password in the response, and a password is exactly the field you never want echoed.
 
@@ -73,6 +84,8 @@ export default function Home() {
       {actionData?.errors?.age ? <p>{actionData.errors.age[0]}</p> : null}
 
       <button>Sign up</button>
+
+      {actionData?.created ? <p>Created {actionData.created}</p> : null}
     </Form>
   );
 }
@@ -102,8 +115,6 @@ For an empty submission the action returns the required-field errors rather than
 ```json
 { "errors": { "email": ["Email is required"], "age": ["Number is required"] }, "values": { "email": "", "age": "" } }
 ```
-
-(`values` is `{}` only when no fields were sent at all, which is what a request with an empty body looks like.)
 
 An invalid email with an underage value returns both messages, with the typed values beside them:
 
@@ -155,19 +166,28 @@ const signupSchema = {
     validators.numeric(value).transform(Number).min(18, "You must be 18 or older"),
 };
 
+type ActionData = {
+  errors: Record<string, string[]>;
+  values?: { email: string; age: string };
+  created?: string;
+};
+
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const values = Object.fromEntries(formData);
-  const result = await safeParseAsync(signupSchema, values);
+  const result = await safeParseAsync<{ email: string; age: number }>(signupSchema, values);
 
   if (!result.success) {
-    return data(
-      { errors: result.error.fieldErrors, values: { email: values.email, age: values.age } },
+    return data<ActionData>(
+      {
+        errors: result.error.fieldErrors,
+        values: { email: String(values.email ?? ""), age: String(values.age ?? "") },
+      },
       { status: 400 },
     );
   }
 
-  return data({ errors: {}, created: result.data.email });
+  return data<ActionData>({ errors: {}, created: result.data.email });
 }
 ```
 
