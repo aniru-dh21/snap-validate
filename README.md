@@ -600,7 +600,7 @@ const schemaResult = validate(schema, data);
 if (!schemaResult.isValid) {
   const errors = schemaResult.getErrors();
   console.log('Field errors:', errors);
-  // Output: { email: ['Invalid email format'], password: ['Password too weak'] }
+  // Output: { email: ['Invalid email format'], password: ['Password must be at least 8 characters'] }
 }
 
 // Async error handling
