@@ -164,9 +164,9 @@ The last column says whether your own message, passed to the rule, replaces the 
 
 | Returned by | Condition | Message |
 |---|---|---|
-| `validate()`, `validateAsync()` | A field's validator function throws, or the field isn't a validator (including objects, strings, numbers, null or undefined) | `{field}: Validation setup error - {error}` |
-| `safeParse()`, `safeParseAsync()`, `toStandardSchema()` | A field's validator function throws, or the field isn't a validator (including objects, strings, numbers, null or undefined) | `Validation setup error - {error}` |
-| `safeParse()`, `safeParseAsync()`, `toStandardSchema()` | A validator function passed instead of a schema throws | `Validator setup error: {error}` |
+| `validate()`, `validateAsync()` | A field's validator function throws, or the field isn't a validator | `{field}: Validation setup error - {error}` |
+| `safeParse()`, `safeParseAsync()`, `toStandardSchema()` | A field's validator function throws, or the field isn't a validator | `Validation setup error - {error}` |
+| `safeParse()`, `safeParseAsync()`, `toStandardSchema()` | A validator function passed instead of a schema throws, or doesn't return a validator | `Validator setup error: {error}` |
 | `safeParse()`, `safeParseAsync()`, `toStandardSchema()` | The data for a schema isn't an object | `Expected an object` |
 
 ## Thrown errors
