@@ -102,6 +102,15 @@ const presetCases = {
   },
   password: {
     'Password is required': [{}, (preset) => preset('')],
+    'Invalid password': [
+      {},
+      (preset) =>
+        preset(Array(8).fill('x'), {
+          requireUppercase: false,
+          requireLowercase: false,
+          requireNumbers: false
+        })
+    ],
     'Password must be at least {minLength} characters': [
       { minLength: 8 },
       (preset) => preset('Abc1')

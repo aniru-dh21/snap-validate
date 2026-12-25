@@ -114,6 +114,59 @@ describe('presets reject values that only look valid as text (#161)', () => {
   });
 });
 
+describe('password() rejects non-text values with the character rules off (#163)', () => {
+  const rulesOff = {
+    requireUppercase: false,
+    requireLowercase: false,
+    requireNumbers: false
+  };
+
+  test.each([
+    ['without maxLength', {}],
+    ['with maxLength', { maxLength: 64 }]
+  ])('the issue example gives exactly one error %s', (kind, extra) => {
+    const result = validators
+      .password(Array(8).fill('x'), { ...rulesOff, ...extra })
+      .validate();
+    expect(result.isValid).toBe(false);
+    expect(result.errors).toEqual(['Invalid password']);
+  });
+
+  test('an array is rejected with the default rules', () => {
+    const result = validators.password(Array(8).fill('Abcdefgh1')).validate();
+    expect(result.isValid).toBe(false);
+    expect(result.errors).toContain('Invalid password');
+  });
+
+  test.each([
+    ['with rules on', 'Abcdefgh1', {}],
+    ['with rules off', 'abcdefgh', rulesOff]
+  ])('normal passwords still pass %s', (kind, value, options) => {
+    expect(validators.password(value, options).validate().isValid).toBe(true);
+  });
+
+  test('strings and finite numbers keep their behavior', () => {
+    expect(validators.password('Abcdefgh1').validate().isValid).toBe(true);
+    expect(validators.password(12345678, rulesOff).validate().isValid).toBe(
+      true
+    );
+  });
+
+  test.each([
+    ['an empty string', ''],
+    ['null', null],
+    ['undefined', undefined]
+  ])('%s still reports only the required error', (kind, value) => {
+    expect(validators.password(value).validate().errors).toEqual([
+      'Password is required'
+    ]);
+  });
+
+  test('an empty optional password is skipped', () => {
+    expect(validators.password('').optional().validate().isValid).toBe(true);
+  });
+});
+
 describe('pattern() and patternAsync() need a string or a finite number', () => {
   test.each([
     [['abc']],

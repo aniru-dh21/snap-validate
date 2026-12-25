@@ -1,4 +1,5 @@
 const { BaseValidator } = require('../core/BaseValidator');
+const { isText } = require('../utils/safeRegex');
 
 const password = (value, options = {}) => {
   const {
@@ -29,6 +30,9 @@ const password = (value, options = {}) => {
 
   const validator = new BaseValidator(value)
     .required('Password is required')
+    // Arrays, objects and booleans are not passwords. Let required() report
+    // null and undefined so they still get only "Password is required".
+    .custom((value) => value == null || isText(value), 'Invalid password')
     .min(minLength, `Password must be at least ${minLength} characters`);
 
   // No maximum by default, so existing code is unchanged.
