@@ -2,7 +2,7 @@
 
 Validate a VeeValidate form with snap-validate's presets. VeeValidate 4 accepts a "typed schema" object, so this recipe wraps the plain schema in a small resolver built on `safeParseAsync`. No extra package needed.
 
-> **Warning:** VeeValidate 4 (the current release, 4.15.1) doesn't accept [Standard Schema](https://standardschema.dev), and it fails silently. Passing `toStandardSchema(...)` as `validationSchema` gives no error, but invalid forms submit as if they were valid. Use the resolver below with the plain schema object instead. (VeeValidate 5 accepts Standard Schema directly — see [VeeValidate 5](#vee-validate-5) below.)
+> **Warning:** VeeValidate 4 (the current release, 4.15.1) doesn't accept [Standard Schema](https://standardschema.dev), and it fails silently. Passing `toStandardSchema(...)` as `validationSchema` gives no error, but invalid forms submit as if they were valid. Use the resolver below with the plain schema object instead. (VeeValidate 5 accepts Standard Schema directly — see [VeeValidate 5](#veevalidate-5) below.)
 
 _Tested with vee-validate 4.15.1, vue 3.5.48 and snap-validate 0.5.3._
 

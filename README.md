@@ -600,7 +600,7 @@ const schemaResult = validate(schema, data);
 if (!schemaResult.isValid) {
   const errors = schemaResult.getErrors();
   console.log('Field errors:', errors);
-  // Output: { email: ['Invalid email format'], password: ['Password too weak'] }
+  // Output: { email: ['Invalid email format'], password: ['Password must be at least 8 characters'] }
 }
 
 // Async error handling
@@ -621,6 +621,8 @@ try {
   // Output: 'Potentially unsafe regex pattern detected. Please use a simple pattern.'
 }
 ```
+
+Every default message, and when it is produced, is listed in [docs/messages.md](docs/messages.md).
 
 ## Browser Usage
 
