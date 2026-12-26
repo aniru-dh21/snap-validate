@@ -84,6 +84,7 @@ These messages are fixed: presets don't take a custom message. "Missing" means `
 | Condition | Message |
 |---|---|
 | Missing | `Password is required` |
+| Not a string or finite number (an array, object or boolean) | `Invalid password` |
 | Shorter than `minLength` (8 by default) | `Password must be at least {minLength} characters` |
 | Longer than `maxLength` (only when set) | `Password must be at most {maxLength} characters` |
 | No uppercase letter (unless `requireUppercase` is `false`) | `Password must contain at least one uppercase letter` |
