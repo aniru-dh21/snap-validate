@@ -138,8 +138,8 @@ The last column says whether your own message, passed to the rule, replaces the 
 | `equals()` | Not equal | `Must equal {value}` | Yes |
 | `oneOf()` | Not in the list | `Must be one of: {values}` | Yes |
 | `between()` | Outside the range, or not a number | `Must be between {min} and {max}` | Yes |
-| `min()` | Too short, or a number that is too small | `Minimum length is {length}` | Yes |
-| `max()` | Too long, or a number that is too large | `Maximum length is {length}` | Yes |
+| `min()` | Too short, or a number that is too small or `NaN` | `Minimum length is {length}` | Yes |
+| `max()` | Too long, or a number that is too large or `NaN` | `Maximum length is {length}` | Yes |
 | `min()`, `max()` | An object or a boolean | `Value must be a string, array, or number` | No |
 | `array()` | Not an array | `Must be an array` | Yes |
 | `arrayOf()`, `arrayOfAsync()` | Not an array | `Value must be an array` | No |

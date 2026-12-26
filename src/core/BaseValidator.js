@@ -237,7 +237,8 @@ class BaseValidator {
             return new ValidationResult(false, [this._formatError(message)]);
           }
         } else if (typeof this.value === 'number') {
-          if (this.value < length) {
+          // Written as !(>=) so NaN fails too: every comparison with NaN is false.
+          if (!(this.value >= length)) {
             return new ValidationResult(false, [this._formatError(message)]);
           }
         } else {
@@ -264,7 +265,8 @@ class BaseValidator {
             return new ValidationResult(false, [this._formatError(message)]);
           }
         } else if (typeof this.value === 'number') {
-          if (this.value > length) {
+          // Written as !(<=) so NaN fails too: every comparison with NaN is false.
+          if (!(this.value <= length)) {
             return new ValidationResult(false, [this._formatError(message)]);
           }
         } else {
