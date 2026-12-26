@@ -132,3 +132,76 @@ describe('between() / min() / max() bound checks', () => {
     });
   });
 });
+
+// Every comparison with NaN is false, so a plain < or > check lets it through
+// (issue #170).
+describe('min() / max() with a NaN value (#170)', () => {
+  describe.each([
+    ['min', 18, 'Minimum length is 18'],
+    ['max', 120, 'Maximum length is 120']
+  ])('%s()', (method, bound, message) => {
+    test('rejects NaN with the default message', () => {
+      const result = new BaseValidator(NaN)[method](bound).validate();
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toEqual([message]);
+    });
+
+    test('rejects NaN with a custom message', () => {
+      const validator = new BaseValidator(NaN);
+      const result = validator[method](bound, 'Enter a valid age').validate();
+      expect(result.errors).toEqual(['Enter a valid age']);
+    });
+
+    test('rejects NaN when the field is optional', () => {
+      const validator = new BaseValidator(NaN).optional();
+      const result = validator[method](bound).validate();
+      expect(result.errors).toEqual([message]);
+    });
+
+    test('accepts a value equal to the bound', () => {
+      expect(new BaseValidator(bound)[method](bound).validate().isValid).toBe(
+        true
+      );
+    });
+  });
+
+  test('reports both rules when they are chained', () => {
+    const result = new BaseValidator(NaN)
+      .required()
+      .min(18)
+      .max(120)
+      .validate();
+    expect(result.errors).toEqual([
+      'Minimum length is 18',
+      'Maximum length is 120'
+    ]);
+  });
+
+  test('safeParse() fails when transform(Number) gives NaN', () => {
+    const result = safeParse(
+      (v) => new BaseValidator(v).transform(Number).min(18),
+      'abc'
+    );
+    expect(result.success).toBe(false);
+    expect(result.error.formErrors).toEqual(['Minimum length is 18']);
+  });
+
+  test.each([
+    ['min', 0, 0, true],
+    ['min', 0, 1, false],
+    ['min', Infinity, 18, true],
+    ['min', -Infinity, 18, false],
+    ['min', 5, -Infinity, true],
+    ['min', 5, Infinity, false],
+    ['max', 0, 0, true],
+    ['max', 1, 0, false],
+    ['max', -Infinity, 120, true],
+    ['max', Infinity, 120, false],
+    ['max', 5, Infinity, true],
+    ['max', 5, -Infinity, false]
+  ])('%s() still compares %p with %p', (method, value, bound, isValid) => {
+    expect(new BaseValidator(value)[method](bound).validate().isValid).toBe(
+      isValid
+    );
+  });
+});

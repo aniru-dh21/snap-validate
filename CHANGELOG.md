@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`min()` and `max()` reject `NaN`** - both rules passed for `NaN`, so `transform(Number).min(18)` accepted `'abc'`. `NaN` now fails with the usual "Minimum length is ..." or "Maximum length is ..." message (or your own), also when the field is `optional()`. Other numbers, including `Infinity`, behave as before. `required()` is unchanged. ([#170](https://github.com/aniru-dh21/snap-validate/issues/170))
 - **`password()` rejects arrays and other non-text values when the character rules are off** - `validators.password(Array(8).fill('x'), { requireUppercase: false, requireLowercase: false, requireNumbers: false })` passed because `min()` counted the array items and no character rule ran. It now fails with "Invalid password"; strings, finite numbers, and empty optional passwords behave as before. ([#163](https://github.com/aniru-dh21/snap-validate/issues/163))
 - **Invalid schema fields no longer crash `safeParse()`** - `safeParse()`, `safeParseAsync()` and `toStandardSchema()` now return a validation setup issue when a schema field is not a validator. Validator factories that return nothing are also reported as setup errors. ([#167](https://github.com/aniru-dh21/snap-validate/issues/167))
 
